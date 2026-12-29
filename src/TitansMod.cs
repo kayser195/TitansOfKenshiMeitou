@@ -57,9 +57,11 @@ public sealed class TitansMod : IMod, IModDataPhase
         context.AddCombatMove(BodySystem.Clip);
         context.AddCombatMove(FinishSystem.Move);
         context.AddUi(new Rows(context));
+        context.AddPoseModifier(new Remains());   // before the parts are measured on the drawn pose
         context.AddPoseModifier(new PointSystem());
         context.AddWorldObjects(PointSystem.Pick);
         context.AddWorldObjects(pick => HomeSystem.Pick(pick, context.Interface));
+        context.AddFrame(Remains.Frame);
         context.AddFrame(PointSystem.Frame);
         Presence.Use(context);
         context.AddFrame(Presence.Frame);

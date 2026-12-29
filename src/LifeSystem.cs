@@ -23,7 +23,7 @@ sealed class Life(LastingId key)
     public long Since;
     /// <summary>When somebody last fought it, by the game's own hours.</summary>
     public double Fought;
-    /// <summary>Its name while it is awake; and where it lies as a hill.</summary>
+    /// <summary>Its name while it is awake; and where it lies as a hill, was last or lies dead.</summary>
     public string Name = "";
     public Vector3 At;
     public float Yaw;
@@ -206,6 +206,7 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
             if (body.Dead)
             {
                 if (!life.Awake) Up(world, life, cold);
+                Lie(world, life, slot);
                 continue;
             }
             var (was, since) = (life.State, life.Since);
@@ -227,6 +228,7 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
                 if (life.State != Phase.Hill) life.Fought = world.GameHours;
                 continue;
             }
+            (life.At, life.Yaw) = (table.Next[slot].Position, table.Next[slot].Yaw);
             if (BodySystem.Fights(world, life.Id))
             {
                 life.Fought = world.GameHours;
@@ -237,6 +239,16 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
         }
         if (changed) Show();
         if (world.GameHours - _purged > 24) Purge(world);
+    }
+
+    /// <summary>A dead one stays where it died: the game would take it along with a limp body that nobody sees (<see cref="Remains"/>).</summary>
+    static void Lie(World world, Life life, int slot)
+    {
+        ref var hot = ref world.Characters.Next[slot];
+        // A save of an older version of the mod does not know the place.
+        if (Vector2.Distance(new(life.At.X, life.At.Z), new(hot.Position.X, hot.Position.Z)) > 150)
+            (life.At, life.Yaw) = (hot.Position with { Y = world.Walkability.GroundHeight(hot.Position.X, hot.Position.Z, hot.Position.Y) }, hot.Yaw);
+        (hot.Position, hot.Yaw, hot.Velocity) = (life.At, life.Yaw, Vector3.Zero);
     }
 
     static void Turn(Life life, Phase to, long tick) => (life.State, life.Since, life.Hit) = (to, tick, false);
