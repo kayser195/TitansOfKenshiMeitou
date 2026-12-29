@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NXUSTREAM2>
+<NxuPhysicsCollection id="tok_shrine" sdkVersion="285" nxuVersion="103">
+<NxSceneDesc id="scene" filterBool="false">
+<NxActorDesc id="a0" name="box0" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 -26.7000 -32.7000 20.0000</globalPose>
+<NxBoxShapeDesc dimensions="11.7000 3.3000 18.0000">
+<NxShapeDesc name="box0"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a1" name="box1" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 26.7000 -32.7000 20.0000</globalPose>
+<NxBoxShapeDesc dimensions="11.7000 3.3000 18.0000">
+<NxShapeDesc name="box1"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a2" name="box2" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 -32.7000 42.8000</globalPose>
+<NxBoxShapeDesc dimensions="38.4000 3.3000 4.8000">
+<NxShapeDesc name="box2"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a3" name="box3" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 33.0000 24.8000</globalPose>
+<NxBoxShapeDesc dimensions="38.4000 3.0000 22.8000">
+<NxShapeDesc name="box3"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a4" name="box4" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 -35.1000 0.3000 24.8000</globalPose>
+<NxBoxShapeDesc dimensions="3.3000 29.7000 22.8000">
+<NxShapeDesc name="box4"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a5" name="box5" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 35.1000 0.3000 24.8000</globalPose>
+<NxBoxShapeDesc dimensions="3.3000 29.7000 22.8000">
+<NxShapeDesc name="box5"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a6" name="box6" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 -16.5000</globalPose>
+<NxBoxShapeDesc dimensions="42.6000 40.8000 18.5000">
+<NxShapeDesc name="box6"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a7" name="box7" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 0.916157 -0.400819 0.000000 0.400819 0.916157 0.0000 -47.9984 -3.3323</globalPose>
+<NxBoxShapeDesc dimensions="20.4000 10.2321 2.0000">
+<NxShapeDesc name="box7"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a8" name="box8" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 6.2500</globalPose>
+<NxBoxShapeDesc dimensions="12.0000 4.9706 5.2500">
+<NxShapeDesc name="box8"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a9" name="box9" hasBody="false">
+<globalPose>0.707107 -0.707107 0.000000 0.707107 0.707107 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 6.2500</globalPose>
+<NxBoxShapeDesc dimensions="12.0000 4.9706 5.2500">
+<NxShapeDesc name="box9"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a10" name="box10" hasBody="false">
+<globalPose>0.000000 -1.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 6.2500</globalPose>
+<NxBoxShapeDesc dimensions="12.0000 4.9706 5.2500">
+<NxShapeDesc name="box10"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a11" name="box11" hasBody="false">
+<globalPose>-0.707107 -0.707107 0.000000 0.707107 -0.707107 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 6.2500</globalPose>
+<NxBoxShapeDesc dimensions="12.0000 4.9706 5.2500">
+<NxShapeDesc name="box11"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a12" name="box12" hasBody="false">
+<globalPose>0.877583 -0.479426 0.000000 0.479426 0.877583 0.000000 0.000000 0.000000 1.000000 52.2000 -25.2000 -6.7100</globalPose>
+<NxBoxShapeDesc dimensions="5.0400 3.6000 10.7900">
+<NxShapeDesc name="box12"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a13" name="box13" hasBody="false">
+<globalPose>0.939373 0.342898 0.000000 -0.342898 0.939373 0.000000 0.000000 0.000000 1.000000 -54.0000 10.8000 -6.9500</globalPose>
+<NxBoxShapeDesc dimensions="4.3200 3.6000 10.5500">
+<NxShapeDesc name="box13"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a14" name="box14" hasBody="false">
+<globalPose>0.621610 -0.783327 0.000000 0.783327 0.621610 0.000000 0.000000 0.000000 1.000000 -31.2000 -51.6000 -6.5900</globalPose>
+<NxBoxShapeDesc dimensions="5.4000 3.3600 10.9100">
+<NxShapeDesc name="box14"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a15" name="box15" hasBody="false">
+<globalPose>0.980067 -0.198669 0.000000 0.198669 0.980067 0.000000 0.000000 0.000000 1.000000 46.8000 46.8000 -7.0700</globalPose>
+<NxBoxShapeDesc dimensions="4.8000 3.9600 10.4300">
+<NxShapeDesc name="box15"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+</NxSceneDesc>
+</NxuPhysicsCollection>
+</NXUSTREAM2>

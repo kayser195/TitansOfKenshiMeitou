@@ -1,0 +1,55 @@
+# Build output
+bin/
+obj/
+out/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Built releases kept locally (binaries of earlier versions) and archives
+releases/
+*.zip
+*.7z
+
+# Editor and system files
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Scratch and backup files
+*.bak
+*.orig
+*.tmp
+*~
+backup*/
+scratch*/
+
+# Never in this repository: the game client, Kenshi or Workshop folders
+MeitouClient/
+mods/
+workshop/
+
+# Other mods' .mod files (only this mod's own record-free one is kept)
+*.mod
+!TitansOfKenshiMeitou.mod
+
+# Never in this repository: files of the game (the leviathan's model, skeleton, ragdoll and textures) and the trailer
+whale2.*
+*.phs
+leviaphan_*
+*.mp3
+*.mp4
+trailer*/
+
+# Test and filming mods, reports and saves used for testing
+TitansTestStarts/
+TitansPlayable/
+TitansFilming/
+TitansPrototype/
+saves/
+reports/
+
+# Local notes: never committed
+*.local.md

@@ -1,0 +1,94 @@
+# Titans of Kenshi Meitou
+
+`TitansOfKenshiMeitou`: a [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod for Kenshi (0.57.0 or later) that adds giant raid
+bosses to the world. Version 1 has the first one, an ancient leviathan on the Leviathan Coast. Each later major version adds one more
+finished titan.
+
+![The ancient leviathan](_TitansOfKenshiMeitou.img)
+
+> **Spoilers.** This page keeps some things for you to find in the game. The code and the file names don't.
+
+## The fight
+
+- **You choose what to hit.** Point at a leg, the head, the chest or the belly and right-click. The squad goes for exactly that part, up to
+  three fighters at a leg.
+- **Bring it down first.** While it stands, its head, chest and belly take 90% less damage. When a leg breaks, it falls and lies open for a
+  short time.
+- **Nothing can be blocked.** Its attacks can be seen coming, so move your people out of the way. They don't do that on their own.
+- **Two broken legs** start its second stage, with new attacks. Broken legs don't stop it, and four broken legs don't either.
+- **Crossbows only support.** Bolts lose 50% of their damage at the legs while it stands and 20% while it lies, 90% and 50% at the head and
+  body. Melee does 20% more to the head, chest and belly while it lies.
+- **Bring about 30 well trained fighters.** Losing is part of it. The game can be saved at any moment of the fight.
+
+Every kill gives leviathan pearls, Edge grade weapons and one random Meitou polearm. It can be fought again, but how is for you to find out.
+Barmen know somebody who can tell you more.
+
+## Requirements
+
+- Kenshi with MeitouClient **0.57.0** or later. It does not work on vanilla Kenshi or RE_Kenshi.
+- No other mod. It works in a running game, without a new game or an import.
+- To build: the .NET 11 SDK and an installed MeitouClient.
+
+## Install
+
+Subscribe on the Steam Workshop, or copy the folder `TitansOfKenshiMeitou` from the
+[latest release](https://github.com/kayser195/TitansOfKenshiMeitou/releases) to `<Kenshi>/mods/`. Enable the mod in the MeitouClient
+launcher and approve the prompt to trust it.
+
+The mod can be taken out of a save. The titan, its loot and what you left at the coast for it are gone then.
+
+## Settings (Mods page)
+
+- **Fit the damage to my game:** on by default. Mods that make characters tougher, such as KenshiPatchesAndFixes or Forgiving Toughness,
+  also make the fight easier. The mod notices them and sets the titan's damage to match.
+- **Leviathan damage:** your own number from 0.8 to 1.5, used only while the switch above is off.
+- **Shake the camera:** the ground shakes a little under the heavy blows. On by default, can be turned off.
+
+## Other mods and updates
+
+- **Mods that change the leviathan's body**, such as KenshiPatchesAndFixes, are fine: the mod looks its body parts up in the loaded game.
+- **Area Guard** and similar mods don't protect against titans. That is on purpose, because of their size.
+- **Normal leviathans** stay as they are.
+- **After a MeitouClient update** the mod stays on. If a part no longer fits, only that part turns off, with a notice.
+
+## Multiplayer
+
+Not supported and never tested. Use it at your own risk.
+
+## No game files
+
+The titan's body is drawn from your own Kenshi installation. The mod adds only its own things on top: a shell with plates and old weapons, a
+shader for the skin, animations that hold movements but no model, sounds and data.
+
+## Build
+
+```
+dotnet build -c Release -p:MeitouGameDir=/path/to/MeitouClient
+```
+
+Without the path it looks for MeitouClient 0.53.0 in `~/.local/share/Meitou/versions/`, the oldest version the code builds against. The output
+folder `bin/Release/TitansOfKenshiMeitou/` is the finished mod.
+
+- `src/`: the code. `src/data/` holds numbers read from the mod's own animations (where the feet, the belly and the mouth are).
+- `files/`: the mod's own shapes, textures, shader, animations, dust, sounds and place in the world.
+- `tools/modheader.py` makes `TitansOfKenshiMeitou.mod` from `tools/description.txt`.
+
+## Reporting a bug
+
+Open an [issue](https://github.com/kayser195/TitansOfKenshiMeitou/issues) with the bug report form. The version of MeitouClient and the
+mod's lines from the log help the most.
+
+## Changes
+
+See [`CHANGELOG.md`](CHANGELOG.md).
+
+## Credits
+
+Whale and sea lion recordings in the titan's voice: NOAA Office of National Marine Sanctuaries and U.S. Navy, 2021, SanctSound,
+https://doi.org/10.25921/saca-sp25
+
+## Licence
+
+MIT ([`LICENSE`](LICENSE)), copyright 2026 kayser195. The recordings named under *Credits* are not kayser195's and not covered by it.
+MeitouClient, which the mod runs in, is GPLv3 and its own. The mod calls MeitouClient's code and contains none of it. Kenshi is made by Lo-Fi
+Games, who have nothing to do with this mod.

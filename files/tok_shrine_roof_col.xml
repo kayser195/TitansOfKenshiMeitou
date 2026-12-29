@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NXUSTREAM2>
+<NxuPhysicsCollection id="tok_shrine" sdkVersion="285" nxuVersion="103">
+<NxSceneDesc id="scene" filterBool="false">
+<NxActorDesc id="a0" name="box0" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 -27.3000 53.6000</globalPose>
+<NxBoxShapeDesc dimensions="39.6000 11.1000 6.0000">
+<NxShapeDesc name="box0"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a1" name="box1" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 27.3000 55.4000</globalPose>
+<NxBoxShapeDesc dimensions="39.6000 11.1000 7.8000">
+<NxShapeDesc name="box1"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a2" name="box2" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 -27.9000 0.0000 54.8000</globalPose>
+<NxBoxShapeDesc dimensions="11.7000 16.2000 7.2000">
+<NxShapeDesc name="box2"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="a3" name="box3" hasBody="false">
+<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 27.9000 0.0000 54.8000</globalPose>
+<NxBoxShapeDesc dimensions="11.7000 16.2000 7.2000">
+<NxShapeDesc name="box3"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxBoxShapeDesc>
+</NxActorDesc>
+</NxSceneDesc>
+</NxuPhysicsCollection>
+</NXUSTREAM2>

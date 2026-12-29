@@ -1,0 +1,55 @@
+[h1]Titans of Kenshi Meitou[/h1]
+Something old sleeps on the Leviathan Coast. Hunters took it for a grave.
+
+[b]Titans of Kenshi Meitou[/b] adds giant raid bosses that fit into Kenshi's world. Version 1 brings the first one: an ancient leviathan that has survived countless battles, with the weapons of dead hunters still stuck in its back.
+
+[b]Requires MeitouClient 0.57.0 or later.[/b] It does not work on vanilla Kenshi or RE_Kenshi.
+
+[h2]The fight[/h2]
+[list]
+[*][b]You choose what to hit.[/b] Point at a leg, the head, the chest or the belly and right-click. Your squad goes for exactly that part.
+[*][b]Bring it down first.[/b] While it stands, its head and body are nearly untouchable. Break a leg, and it falls and lies open for a short time.
+[*][b]Nothing can be blocked.[/b] It is too heavy. Every attack can be seen coming, so move your people out of the way. They won't do it on their own.
+[*][b]It gets worse.[/b] With two broken legs it goes into a rage and brings new attacks. Broken legs don't stop it.
+[*][b]Crossbows help, swords win.[/b] Bolts do little against its hide. Fighters who dare to go close to its head do extra damage while it is down.
+[/list]
+
+[h2]Bring an army[/h2]
+It is made for about 30 well trained fighters and lasts around 15 to 20 minutes. Losing is normal, also with a good squad. A small group has no chance. You can save at any moment of the fight.
+
+[h2]What you get[/h2]
+[list]
+[*]Leviathan pearls, a pile of Edge grade weapons and one random Meitou polearm, on every kill.
+[*]It can be fought again. How, you have to find out yourself. The coast holds the answer.
+[/list]
+
+[h2]Where to start[/h2]
+Barmen talk about an old man in World's End. He has seen it. Listen to him before you go.
+
+[h2]Good to know[/h2]
+[list]
+[*][b]Works in a running game.[/b] No new game or import needed.
+[*][b]Can be removed.[/b] Your save goes on without it. The titan, its loot and whatever you left at the coast for it are gone then.
+[*][b]Settings:[/b] the difficulty adjusts to toughness mods such as KenshiPatchesAndFixes, and the camera shake can be turned off, both in Mod Settings.
+[*][b]Area Guard[/b] and similar mods don't protect against titans, on purpose.
+[*][b]Normal leviathans[/b] stay as they are.
+[*][b]After a MeitouClient update[/b] the mod stays on. If one part no longer fits, only that part turns off and tells you.
+[/list]
+
+[h2]Multiplayer[/h2]
+Not supported and never tested. If you try it, you do so at your own risk.
+
+[h2]What comes next[/h2]
+Each later major version adds one more finished titan, and each will be harder than the last. This one is the easiest.
+
+[h2]Install[/h2]
+[olist]
+[*]Subscribe, then enable TitansOfKenshiMeitou in the MeitouClient launcher.
+[*]Approve the prompt to trust the code mod.
+[/olist]
+
+[h2]Credits[/h2]
+By kayser195. Whale and sea lion recordings in the creature's voice: NOAA Office of National Marine Sanctuaries and U.S. Navy, 2021, SanctSound, https://doi.org/10.25921/saca-sp25
+
+[h2]Licence[/h2]
+MIT, by kayser195. Source: https://github.com/kayser195/TitansOfKenshiMeitou

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ModData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <id>0</id>
+  <mod>TitansOfKenshiMeitou</mod>
+  <title>Titans of Kenshi Meitou</title>
+  <tags>
+    <string>Characters</string>
+    <string>Gameplay</string>
+  </tags>
+  <visibility>0</visibility>
+  <lastUpdate xsi:nil="true" />
+</ModData>
