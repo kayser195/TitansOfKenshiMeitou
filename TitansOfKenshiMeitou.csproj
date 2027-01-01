@@ -22,7 +22,13 @@
     <Deterministic>true</Deterministic>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- The tests are a project of their own (tests/), not part of the mod. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TitansOfKenshiMeitou.Tests" />
+  </ItemGroup>
 
   <!-- Release output goes straight into a folder named like the mod, ready to copy to <Kenshi>/mods/TitansOfKenshiMeitou/. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

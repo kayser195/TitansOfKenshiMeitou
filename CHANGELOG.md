@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Loot files from other mods (`titans-loot.json`, see the README) can give a weapon a fixed grade and maker (`grade`, `maker`), and armour,
+  crossbows and robot limbs their own quality (`quality`).
+- A loot entry can give one of several things, chosen by weight (`pick`).
+- `"boss": "*"` gives loot at every titan.
+- A loot file can keep its mod's weapons out of the titan's Edge weapons and Meitou (`exclude`).
+- When a thing of a loot entry with an amount cannot be made, the log says how many came.
+- Files that worked before give the same as before.
+
 ## 1.1.0
 
 For MeitouClient 0.61.0 or later.

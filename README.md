@@ -67,7 +67,7 @@ Any mod can add things to what a kill leaves, without code. Put a text file name
 }
 ```
 
-- `boss`: which titan. So far there is only `leviathan`.
+- `boss`: which titan. So far there is only `leviathan`. `"*"` means every titan, also those that come later.
 - `item`: the item's id as the Forgotten Construction Set shows it (*String ID*). Weapons, armour, crossbows, backpacks, robot limbs, maps,
   blueprints (the id of the research) and all other items work, from your mod or the base game.
 - `chance`: in percent, above 0 and up to 100. Without it the item always comes.
@@ -77,6 +77,45 @@ Every entry is rolled by itself, and nothing the titan gives anyway is taken awa
 limbs in Specialist grade. An entry with a mistake is left out, and a line in the log that starts with `loot:` says why. The player needs no
 setting: it works as soon as both mods are on. A polearm, katana, sabre or hacker that a shop sells can already be among the titan's weapons
 without this file.
+
+### Grade and quality
+
+```json
+{ "boss": "leviathan", "item": "12-MyMod.mod", "grade": "Meitou" },
+{ "boss": "leviathan", "item": "13-MyMod.mod", "grade": "Edge Type 3", "maker": "Edgewalkers" },
+{ "boss": "leviathan", "item": "14-MyMod.mod", "quality": 100 }
+```
+
+- `grade`: only for weapons. The weapon model's id or name, such as `"Meitou"` or `"Edge Type 3"`. Without it the weapon comes in a random
+  Edge grade.
+- `maker`: only for weapons, and only with `grade`. The weapon manufacturer's id or name. Without it the game's usual maker of that grade.
+- `quality`: only for armour, crossbows and robot limbs, from 0 to 100. Without it 80 (Specialist).
+
+### One of several
+
+```json
+{ "boss": "leviathan", "chance": 30, "pick": [
+    { "item": "20-MyMod.mod", "weight": 3 },
+    { "item": "21-MyMod.mod", "weight": 1, "grade": "Meitou" },
+    { "item": "22-MyMod.mod", "quality": 95 }
+] }
+```
+
+`pick` takes the place of `item`. The chance is rolled once; if it comes, one of the list comes, and `amount` of it. `weight` says how often
+one comes against the others (above 0, without it 1): above, the first comes three times as often as each of the others. Every entry can have
+its own `grade`, `maker` or `quality`. An entry with a mistake is left out of the list; the line is left out only when none is left.
+
+### Keep weapons out of the titan's own
+
+```json
+{
+  "exclude": ["30-MyMod.mod", "31-MyMod.mod"],
+  "loot": []
+}
+```
+
+`exclude` lists weapons of your mod that should not come among the titan's Edge weapons and its Meitou, for example one that only your own
+boss should give. It does not stop an entry under `loot` from giving them. A file may have `exclude` without `loot`.
 
 ## Multiplayer
 
@@ -99,6 +138,7 @@ folder `bin/Release/TitansOfKenshiMeitou/` is the finished mod.
 
 - `src/`: the code. `src/data/` holds numbers read from the mod's own animations (where the feet, the belly and the mouth are).
 - `files/`: the mod's own shapes, textures, shader, animations, dust, sounds and place in the world.
+- `tests/`: tests of the loot file, run with `dotnet test tests/TitansOfKenshiMeitou.Tests -p:MeitouGameDir=/path/to/MeitouClient`.
 - `tools/modheader.py` makes `TitansOfKenshiMeitou.mod` from `tools/description.txt`.
 
 ## Reporting a bug
