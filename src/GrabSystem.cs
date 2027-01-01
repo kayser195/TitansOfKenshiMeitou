@@ -119,6 +119,8 @@ public sealed class GrabSystem(AimSystem aims, GameConstants constants, BodyOpti
         public required LastingId Key;
         public required long Start;
         public bool Landed, Threw;
+        public long Stands;
+        public float Moved;
         public LastingId Target;
         public int Part;
         public Vector3 From;
@@ -383,8 +385,20 @@ public sealed class GrabSystem(AimSystem aims, GameConstants constants, BodyOpti
             _flights.Remove(flight.Key.Value);
             return;
         }
-        if (body.Incapacitated || CharacterFacts.GettingUp(cold, world.Tick)) return;
+        // With nobody of his still on his feet he would lie on, playing dead, until told to get up. In a one-on-one he is up as soon as after any other fall.
+        if (body.PlayingDead || Alone.On && body.Unconscious && t >= KnockSystem.Lies && body.WakesWithin(KnockSystem.Out))
+        {
+            body.WakeUp();
+            return;   // the game notices in its own step that he woke, and holds him then until he stands
+        }
+        if (body.Incapacitated) return;
+        if (CharacterFacts.GettingUp(cold, world.Tick))
+        {
+            if (Alone.On) KnockSystem.Hurry(world, ref flight.Stands, ref flight.Moved, cold);
+            return;
+        }
         _flights.Remove(flight.Key.Value);
+        KnockSystem.Stood(world, flight.Who);
         bool walks = world.Walkability.IsWalkable(hot.Position.X, hot.Position.Z, hot.Position.Y);
         Patches.Detail($"GRAB {cold.Name} is up at tick {world.Tick} at {hot.Position:0}{(walks ? "" : ", where nobody can walk")}");
         if (!walks && CharacterPlacement.WalkableNear(world, new(hot.Position.X, hot.Position.Z), flight.Key.Value) is { } near)
@@ -421,6 +435,9 @@ public sealed class GrabSystem(AimSystem aims, GameConstants constants, BodyOpti
 
     /// <summary>Whether this step of the mod still runs.</summary>
     internal bool Runs(World world) => world.Tick - _beat < 3;
+
+    /// <summary>Whether he was thrown and is not up again yet.</summary>
+    internal static bool Lies(World world, CharacterId who) => s_worlds.TryGetValue(world, out var system) && system._flights.Values.Any(f => f.Who == who);
 
     /// <summary>For other mods: who is held and where he is drawn.</summary>
     public static (CharacterId Who, Vector3 At, long T)? HeldBy(World world, CharacterId titan) =>

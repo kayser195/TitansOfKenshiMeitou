@@ -8,7 +8,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>TitansOfKenshiMeitou</AssemblyName>
     <RootNamespace>TitansOfKenshiMeitou</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

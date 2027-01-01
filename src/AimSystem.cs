@@ -84,9 +84,12 @@ public sealed class AimSystem(CombatSystem combat, Action<string> log) : ICombat
         if (!CanBeHit(body, part)) part = Any(world, body);
         if (part < 0 || !s_patched) return;
         (s_body, s_part) = (body, part);
-        hit.Packet = Guard.Softened(hit.Packet, body.Parts[part], covered || Parts.Vital(Parts.Role(body, part)), FallSystem.Exposed(world, hit.Victim), hit.Source == CombatHitSource.Projectile,
+        hit.Packet = Guard.Softened(hit.Packet, body.Parts[part], covered || Parts.Vital(Parts.Role(body, part)), FallSystem.Exposed(world, hit.Victim), hit.Source == CombatHitSource.Projectile, More(titan.RecordId, Parts.Role(body, part)),
             FallSystem.Held(world, hit.Victim, Parts.Role(body, part)));
     }
+
+    static float More(string boss, int role) =>
+        !Alone.On || BossRules.Of(boss)?.Alone is not { } alone ? 1 : role is >= 0 and < Shape.Legs ? alone.Leg : role == Parts.Head ? alone.Head : Parts.Vital(role) ? alone.Body : 1;
 
     /// <summary>A part for a hit without an order, by the game's own weights.</summary>
     int Any(World world, MedicalState body)

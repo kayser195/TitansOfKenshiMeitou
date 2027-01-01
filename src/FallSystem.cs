@@ -45,6 +45,8 @@ public sealed class FallSystem(CombatSystem combat, LifeSystem lives, Action<str
         public int Lies => Broken == 3 ? LongDown : Down;
         public int Whole => Drop + Lies + Rise + (Broken == 2 ? Roar : 0);
 
+        public const int BeforeRoar = Drop + Down + Rise;
+
         /// <summary>In the ground, or on its way out of it.</summary>
         public bool Covered => Life is { Covered: true };
         /// <summary>A hill, or not on its legs yet.</summary>
@@ -298,6 +300,10 @@ public sealed class FallSystem(CombatSystem combat, LifeSystem lives, Action<str
     {
         if (Find(world, id)?.Life is { State: Phase.Hill } life) life.Hit = true;
     }
+
+    /// <summary>Whether the second leg has brought it down and it does not roar yet.</summary>
+    public static bool BeforeRoar(World world, CharacterId id) =>
+        Find(world, id) is { Falling: true, Broken: 2 } t && (t.Start == Titan.Never || world.Tick - t.Start < Titan.BeforeRoar);
 
     /// <summary>How many legs have brought it down.</summary>
     public static int Broken(World world, CharacterId id) => Find(world, id) is { } t ? BitOperations.PopCount((uint)t.Used) : 0;

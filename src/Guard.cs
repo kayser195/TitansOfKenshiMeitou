@@ -15,8 +15,9 @@ public static class Guard
     const float Least = 2, LeastBlood = 40;
 
     /// <summary>What a hit on a part does: its share by <see cref="Balance"/>; and on a protected part less when it has little left.</summary>
+    /// <param name="more">What the one-on-one fight multiplies it by, 1 in the other.</param>
     /// <param name="held">A leg that may not break now: it takes all of the hit but what would break it.</param>
-    public static DamagePacket Softened(in DamagePacket packet, HealthPart part, bool vital, bool down, bool bolt, bool held)
+    public static DamagePacket Softened(in DamagePacket packet, HealthPart part, bool vital, bool down, bool bolt, float more, bool held)
     {
         float through = (vital, down) switch
         {
@@ -25,6 +26,7 @@ public static class Guard
             (false, false) => bolt ? Balance.BoltLegUp : Balance.LegUp,
             _ => bolt ? Balance.BoltLegDown : Balance.LegDown,
         };
+        through *= more;
         if (!held && (!vital || down)) return through == 1 ? packet : Scaled(packet, through);
         float left = part.Flesh - part.Stun + part.Rig - Least, all = (packet.Cut + packet.Blunt + packet.Pierce + packet.Stun) * 2;   // twice: other mods and settings may raise it
         return Scaled(packet, all <= 0 ? through : Math.Clamp(left / all, 0, through));

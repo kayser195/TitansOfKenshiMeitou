@@ -1,48 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
 <NXUSTREAM2>
 <NxuPhysicsCollection id="tok_shrine" sdkVersion="285" nxuVersion="103">
+<NxConvexMeshDesc id="h0"><NxSimpleTriangleMesh><points>15.0000 -28.7186 2.0000 15.0000 -36.0000 2.0000 22.7774 -31.6574 2.0000 18.9227 -26.3000 2.0000 15.0000 -28.7186 47.6000 15.0000 -36.0000 47.6000 22.7774 -31.6574 47.6000 18.9227 -26.3000 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h1"><NxSimpleTriangleMesh><points>18.9227 -26.3000 2.0000 22.7774 -31.6574 2.0000 29.3665 -25.6633 2.0000 24.3968 -21.3203 2.0000 18.9227 -26.3000 47.6000 22.7774 -31.6574 47.6000 29.3665 -25.6633 47.6000 24.3968 -21.3203 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h2"><NxSimpleTriangleMesh><points>24.3968 -21.3203 2.0000 29.3665 -25.6633 2.0000 34.4237 -18.3305 2.0000 28.5982 -15.2284 2.0000 24.3968 -21.3203 47.6000 29.3665 -25.6633 47.6000 34.4237 -18.3305 47.6000 28.5982 -15.2284 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h3"><NxSimpleTriangleMesh><points>28.5982 -15.2284 2.0000 34.4237 -18.3305 2.0000 37.6851 -10.0414 2.0000 31.3077 -8.3421 2.0000 28.5982 -15.2284 47.6000 34.4237 -18.3305 47.6000 37.6851 -10.0414 47.6000 31.3077 -8.3421 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h4"><NxSimpleTriangleMesh><points>31.3077 -8.3421 2.0000 37.6851 -10.0414 2.0000 38.9806 -1.2285 2.0000 32.3839 -1.0206 2.0000 31.3077 -8.3421 47.6000 37.6851 -10.0414 47.6000 38.9806 -1.2285 47.6000 32.3839 -1.0206 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h5"><NxSimpleTriangleMesh><points>32.3839 -1.0206 2.0000 38.9806 -1.2285 2.0000 38.2426 7.6485 2.0000 31.7708 6.3542 2.0000 32.3839 -1.0206 47.6000 38.9806 -1.2285 47.6000 38.2426 7.6485 47.6000 31.7708 6.3542 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h6"><NxSimpleTriangleMesh><points>31.7708 6.3542 2.0000 38.2426 7.6485 2.0000 35.5096 16.1265 2.0000 29.5003 13.3974 2.0000 31.7708 6.3542 47.6000 38.2426 7.6485 47.6000 35.5096 16.1265 47.6000 29.5003 13.3974 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h7"><NxSimpleTriangleMesh><points>29.5003 13.3974 2.0000 35.5096 16.1265 2.0000 30.9242 23.7633 2.0000 25.6909 19.7418 2.0000 29.5003 13.3974 47.6000 35.5096 16.1265 47.6000 30.9242 23.7633 47.6000 25.6909 19.7418 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h8"><NxSimpleTriangleMesh><points>25.6909 19.7418 2.0000 30.9242 23.7633 2.0000 24.7256 30.1603 2.0000 20.5412 25.0563 2.0000 25.6909 19.7418 47.6000 30.9242 23.7633 47.6000 24.7256 30.1603 47.6000 20.5412 25.0563 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h9"><NxSimpleTriangleMesh><points>20.5412 25.0563 2.0000 24.7256 30.1603 2.0000 17.2371 34.9840 2.0000 14.3200 29.0637 2.0000 20.5412 25.0563 47.6000 24.7256 30.1603 47.6000 17.2371 34.9840 47.6000 14.3200 29.0637 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h10"><NxSimpleTriangleMesh><points>14.3200 29.0637 2.0000 17.2371 34.9840 2.0000 8.8494 37.9827 2.0000 7.3518 31.5549 2.0000 14.3200 29.0637 47.6000 17.2371 34.9840 47.6000 8.8494 37.9827 47.6000 7.3518 31.5549 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h11"><NxSimpleTriangleMesh><points>7.3518 31.5549 2.0000 8.8494 37.9827 2.0000 0.0000 39.0000 2.0000 0.0000 32.4000 2.0000 7.3518 31.5549 47.6000 8.8494 37.9827 47.6000 0.0000 39.0000 47.6000 0.0000 32.4000 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h12"><NxSimpleTriangleMesh><points>0.0000 32.4000 2.0000 0.0000 39.0000 2.0000 -8.8494 37.9827 2.0000 -7.3518 31.5549 2.0000 0.0000 32.4000 47.6000 0.0000 39.0000 47.6000 -8.8494 37.9827 47.6000 -7.3518 31.5549 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h13"><NxSimpleTriangleMesh><points>-7.3518 31.5549 2.0000 -8.8494 37.9827 2.0000 -17.2371 34.9840 2.0000 -14.3200 29.0637 2.0000 -7.3518 31.5549 47.6000 -8.8494 37.9827 47.6000 -17.2371 34.9840 47.6000 -14.3200 29.0637 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h14"><NxSimpleTriangleMesh><points>-14.3200 29.0637 2.0000 -17.2371 34.9840 2.0000 -24.7256 30.1603 2.0000 -20.5412 25.0563 2.0000 -14.3200 29.0637 47.6000 -17.2371 34.9840 47.6000 -24.7256 30.1603 47.6000 -20.5412 25.0563 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h15"><NxSimpleTriangleMesh><points>-20.5412 25.0563 2.0000 -24.7256 30.1603 2.0000 -30.9242 23.7633 2.0000 -25.6909 19.7418 2.0000 -20.5412 25.0563 47.6000 -24.7256 30.1603 47.6000 -30.9242 23.7633 47.6000 -25.6909 19.7418 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h16"><NxSimpleTriangleMesh><points>-25.6909 19.7418 2.0000 -30.9242 23.7633 2.0000 -35.5096 16.1265 2.0000 -29.5003 13.3974 2.0000 -25.6909 19.7418 47.6000 -30.9242 23.7633 47.6000 -35.5096 16.1265 47.6000 -29.5003 13.3974 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h17"><NxSimpleTriangleMesh><points>-29.5003 13.3974 2.0000 -35.5096 16.1265 2.0000 -38.2426 7.6485 2.0000 -31.7708 6.3542 2.0000 -29.5003 13.3974 47.6000 -35.5096 16.1265 47.6000 -38.2426 7.6485 47.6000 -31.7708 6.3542 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h18"><NxSimpleTriangleMesh><points>-31.7708 6.3542 2.0000 -38.2426 7.6485 2.0000 -38.9806 -1.2285 2.0000 -32.3839 -1.0206 2.0000 -31.7708 6.3542 47.6000 -38.2426 7.6485 47.6000 -38.9806 -1.2285 47.6000 -32.3839 -1.0206 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h19"><NxSimpleTriangleMesh><points>-32.3839 -1.0206 2.0000 -38.9806 -1.2285 2.0000 -37.6851 -10.0414 2.0000 -31.3077 -8.3421 2.0000 -32.3839 -1.0206 47.6000 -38.9806 -1.2285 47.6000 -37.6851 -10.0414 47.6000 -31.3077 -8.3421 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h20"><NxSimpleTriangleMesh><points>-31.3077 -8.3421 2.0000 -37.6851 -10.0414 2.0000 -34.4237 -18.3305 2.0000 -28.5982 -15.2284 2.0000 -31.3077 -8.3421 47.6000 -37.6851 -10.0414 47.6000 -34.4237 -18.3305 47.6000 -28.5982 -15.2284 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h21"><NxSimpleTriangleMesh><points>-28.5982 -15.2284 2.0000 -34.4237 -18.3305 2.0000 -29.3665 -25.6633 2.0000 -24.3968 -21.3203 2.0000 -28.5982 -15.2284 47.6000 -34.4237 -18.3305 47.6000 -29.3665 -25.6633 47.6000 -24.3968 -21.3203 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h22"><NxSimpleTriangleMesh><points>-24.3968 -21.3203 2.0000 -29.3665 -25.6633 2.0000 -22.7774 -31.6574 2.0000 -18.9227 -26.3000 2.0000 -24.3968 -21.3203 47.6000 -29.3665 -25.6633 47.6000 -22.7774 -31.6574 47.6000 -18.9227 -26.3000 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h23"><NxSimpleTriangleMesh><points>-18.9227 -26.3000 2.0000 -22.7774 -31.6574 2.0000 -15.0000 -36.0000 2.0000 -15.0000 -28.7186 2.0000 -18.9227 -26.3000 47.6000 -22.7774 -31.6574 47.6000 -15.0000 -36.0000 47.6000 -15.0000 -28.7186 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h24"><NxSimpleTriangleMesh><points>-12.4615 -29.9077 38.0000 -15.0000 -36.0000 38.0000 -7.6485 -38.2426 38.0000 -6.3542 -31.7708 38.0000 -12.4615 -29.9077 47.6000 -15.0000 -36.0000 47.6000 -7.6485 -38.2426 47.6000 -6.3542 -31.7708 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h25"><NxSimpleTriangleMesh><points>-6.3542 -31.7708 38.0000 -7.6485 -38.2426 38.0000 0.0000 -39.0000 38.0000 0.0000 -32.4000 38.0000 -6.3542 -31.7708 47.6000 -7.6485 -38.2426 47.6000 0.0000 -39.0000 47.6000 0.0000 -32.4000 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h26"><NxSimpleTriangleMesh><points>0.0000 -32.4000 38.0000 0.0000 -39.0000 38.0000 7.6485 -38.2426 38.0000 6.3542 -31.7708 38.0000 0.0000 -32.4000 47.6000 0.0000 -39.0000 47.6000 7.6485 -38.2426 47.6000 6.3542 -31.7708 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h27"><NxSimpleTriangleMesh><points>6.3542 -31.7708 38.0000 7.6485 -38.2426 38.0000 15.0000 -36.0000 38.0000 12.4615 -29.9077 38.0000 6.3542 -31.7708 47.6000 7.6485 -38.2426 47.6000 15.0000 -36.0000 47.6000 12.4615 -29.9077 47.6000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h28"><NxSimpleTriangleMesh><points>0.0000 -43.2000 -35.0000 8.4279 -42.3699 -35.0000 16.5319 -39.9116 -35.0000 24.0006 -35.9195 -35.0000 30.5470 -30.5470 -35.0000 35.9195 -24.0006 -35.0000 39.9116 -16.5319 -35.0000 42.3699 -8.4279 -35.0000 43.2000 -0.0000 -35.0000 42.3699 8.4279 -35.0000 39.9116 16.5319 -35.0000 35.9195 24.0006 -35.0000 30.5470 30.5470 -35.0000 24.0006 35.9195 -35.0000 16.5319 39.9116 -35.0000 8.4279 42.3699 -35.0000 0.0000 43.2000 -35.0000 -8.4279 42.3699 -35.0000 -16.5319 39.9116 -35.0000 -24.0006 35.9195 -35.0000 -30.5470 30.5470 -35.0000 -35.9195 24.0006 -35.0000 -39.9116 16.5319 -35.0000 -42.3699 8.4279 -35.0000 -43.2000 0.0000 -35.0000 -42.3699 -8.4279 -35.0000 -39.9116 -16.5319 -35.0000 -35.9195 -24.0006 -35.0000 -30.5470 -30.5470 -35.0000 -24.0006 -35.9195 -35.0000 -16.5319 -39.9116 -35.0000 -8.4279 -42.3699 -35.0000 0.0000 -43.2000 2.0000 8.4279 -42.3699 2.0000 16.5319 -39.9116 2.0000 24.0006 -35.9195 2.0000 30.5470 -30.5470 2.0000 35.9195 -24.0006 2.0000 39.9116 -16.5319 2.0000 42.3699 -8.4279 2.0000 43.2000 -0.0000 2.0000 42.3699 8.4279 2.0000 39.9116 16.5319 2.0000 35.9195 24.0006 2.0000 30.5470 30.5470 2.0000 24.0006 35.9195 2.0000 16.5319 39.9116 2.0000 8.4279 42.3699 2.0000 0.0000 43.2000 2.0000 -8.4279 42.3699 2.0000 -16.5319 39.9116 2.0000 -24.0006 35.9195 2.0000 -30.5470 30.5470 2.0000 -35.9195 24.0006 2.0000 -39.9116 16.5319 2.0000 -42.3699 8.4279 2.0000 -43.2000 0.0000 2.0000 -42.3699 -8.4279 2.0000 -39.9116 -16.5319 2.0000 -35.9195 -24.0006 2.0000 -30.5470 -30.5470 2.0000 -24.0006 -35.9195 2.0000 -16.5319 -39.9116 2.0000 -8.4279 -42.3699 2.0000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
+<NxConvexMeshDesc id="h29"><NxSimpleTriangleMesh><points>-20.4000 -38.0799 -35.0000 20.4000 -38.0799 -35.0000 20.4000 -40.8000 -35.0000 -20.4000 -40.8000 -35.0000 -20.4000 -38.0799 2.0000 20.4000 -38.0799 2.0000 20.4000 -40.8000 2.0000 -20.4000 -40.8000 2.0000</points></NxSimpleTriangleMesh></NxConvexMeshDesc>
 <NxSceneDesc id="scene" filterBool="false">
-<NxActorDesc id="a0" name="box0" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 -26.7000 -32.7000 20.0000</globalPose>
-<NxBoxShapeDesc dimensions="11.7000 3.3000 18.0000">
-<NxShapeDesc name="box0"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h0" name="hull0" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h0">
+<NxShapeDesc name="hull0"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a1" name="box1" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 26.7000 -32.7000 20.0000</globalPose>
-<NxBoxShapeDesc dimensions="11.7000 3.3000 18.0000">
-<NxShapeDesc name="box1"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h1" name="hull1" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h1">
+<NxShapeDesc name="hull1"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a2" name="box2" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 -32.7000 42.8000</globalPose>
-<NxBoxShapeDesc dimensions="38.4000 3.3000 4.8000">
-<NxShapeDesc name="box2"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h2" name="hull2" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h2">
+<NxShapeDesc name="hull2"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a3" name="box3" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 33.0000 24.8000</globalPose>
-<NxBoxShapeDesc dimensions="38.4000 3.0000 22.8000">
-<NxShapeDesc name="box3"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h3" name="hull3" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h3">
+<NxShapeDesc name="hull3"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a4" name="box4" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 -35.1000 0.3000 24.8000</globalPose>
-<NxBoxShapeDesc dimensions="3.3000 29.7000 22.8000">
-<NxShapeDesc name="box4"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h4" name="hull4" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h4">
+<NxShapeDesc name="hull4"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a5" name="box5" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 35.1000 0.3000 24.8000</globalPose>
-<NxBoxShapeDesc dimensions="3.3000 29.7000 22.8000">
-<NxShapeDesc name="box5"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h5" name="hull5" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h5">
+<NxShapeDesc name="hull5"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
-<NxActorDesc id="a6" name="box6" hasBody="false">
-<globalPose>1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 0.0000 0.0000 -16.5000</globalPose>
-<NxBoxShapeDesc dimensions="42.6000 40.8000 18.5000">
-<NxShapeDesc name="box6"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
-</NxBoxShapeDesc>
+<NxActorDesc id="h6" name="hull6" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h6">
+<NxShapeDesc name="hull6"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h7" name="hull7" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h7">
+<NxShapeDesc name="hull7"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h8" name="hull8" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h8">
+<NxShapeDesc name="hull8"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h9" name="hull9" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h9">
+<NxShapeDesc name="hull9"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h10" name="hull10" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h10">
+<NxShapeDesc name="hull10"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h11" name="hull11" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h11">
+<NxShapeDesc name="hull11"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h12" name="hull12" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h12">
+<NxShapeDesc name="hull12"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h13" name="hull13" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h13">
+<NxShapeDesc name="hull13"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h14" name="hull14" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h14">
+<NxShapeDesc name="hull14"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h15" name="hull15" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h15">
+<NxShapeDesc name="hull15"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h16" name="hull16" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h16">
+<NxShapeDesc name="hull16"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h17" name="hull17" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h17">
+<NxShapeDesc name="hull17"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h18" name="hull18" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h18">
+<NxShapeDesc name="hull18"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h19" name="hull19" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h19">
+<NxShapeDesc name="hull19"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h20" name="hull20" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h20">
+<NxShapeDesc name="hull20"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h21" name="hull21" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h21">
+<NxShapeDesc name="hull21"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h22" name="hull22" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h22">
+<NxShapeDesc name="hull22"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h23" name="hull23" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h23">
+<NxShapeDesc name="hull23"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h24" name="hull24" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h24">
+<NxShapeDesc name="hull24"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h25" name="hull25" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h25">
+<NxShapeDesc name="hull25"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h26" name="hull26" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h26">
+<NxShapeDesc name="hull26"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h27" name="hull27" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h27">
+<NxShapeDesc name="hull27"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h28" name="hull28" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h28">
+<NxShapeDesc name="hull28"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
+</NxActorDesc>
+<NxActorDesc id="h29" name="hull29" hasBody="false">
+<globalPose>1 0 0 0 1 0 0 0 1 0 0 0</globalPose>
+<NxConvexShapeDesc meshData="h29">
+<NxShapeDesc name="hull29"><localPose>1 0 0 0 1 0 0 0 1 0 0 0</localPose></NxShapeDesc>
+</NxConvexShapeDesc>
 </NxActorDesc>
 <NxActorDesc id="a7" name="box7" hasBody="false">
 <globalPose>1.000000 0.000000 0.000000 0.000000 0.916157 -0.400819 0.000000 0.400819 0.916157 0.0000 -47.9984 -3.3323</globalPose>

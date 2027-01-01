@@ -4,6 +4,7 @@ Something old sleeps on the Leviathan Coast. Hunters took it for a grave.
 [b]Titans of Kenshi Meitou[/b] adds giant raid bosses that fit into Kenshi's world. Version 1 brings the first one: an ancient leviathan that has survived countless battles, with the weapons of dead hunters still stuck in its back.
 
 [b]Requires MeitouClient 0.61.0 or later.[/b] It does not work on vanilla Kenshi or RE_Kenshi.
+[b]Also requires[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3436247219]Vanilla Style Music Expanded[/url] and its [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845877854]Meitou Client port[/url], for the music of the fight. Without them everything works, just without battle music.
 
 [h2]The fight[/h2]
 [list]
@@ -15,7 +16,7 @@ Something old sleeps on the Leviathan Coast. Hunters took it for a grave.
 [/list]
 
 [h2]Bring an army[/h2]
-It is made for about 30 well trained fighters and lasts around 15 to 20 minutes. Losing is normal, also with a good squad. A small group has no chance. You can save at any moment of the fight.
+It is made for about 30 well trained fighters and lasts around 15 to 20 minutes. Losing is normal, also with a good squad. A small group has no chance, unless you turn on [b]Solo mode[/b] in the settings: then the fight is made for one strong fighter. You can save at any moment of the fight.
 
 [h2]What you get[/h2]
 [list]
@@ -30,7 +31,7 @@ Barmen talk about an old man in World's End. He has seen it. Listen to him befor
 [list]
 [*][b]Works in a running game.[/b] No new game or import needed.
 [*][b]Can be removed.[/b] Your save goes on without it. The titan, its loot and whatever you left at the coast for it are gone then.
-[*][b]Settings:[/b] the difficulty adjusts to toughness mods such as KenshiPatchesAndFixes, and the camera shake can be turned off, both in Mod Settings.
+[*][b]Settings:[/b] the difficulty adjusts to toughness mods such as KenshiPatchesAndFixes, Solo mode can be turned on, and the music and the camera shake can be turned off, all in Mod Settings.
 [*][b]Area Guard[/b] and similar mods don't protect against titans, on purpose.
 [*][b]Normal leviathans[/b] stay as they are.
 [*][b]After a MeitouClient update[/b] the mod stays on. If one part no longer fits, only that part turns off and tells you.
@@ -50,6 +51,8 @@ Each later major version adds one more finished titan, and each will be harder t
 
 [h2]Credits[/h2]
 By kayser195. Whale and sea lion recordings in the creature's voice: NOAA Office of National Marine Sanctuaries and U.S. Navy, 2021, SanctSound, https://doi.org/10.25921/saca-sp25
+Music of the fight: Vanilla Style Music Expanded by Daichin, through the Meitou Client port by Kureamono. This mod contains none of it.
+Loot options for other mods: TheIvoryDisaster.
 
 [h2]Licence[/h2]
 MIT, by kayser195. Source: https://github.com/kayser195/TitansOfKenshiMeitou

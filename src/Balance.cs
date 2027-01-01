@@ -51,6 +51,11 @@ public static class Balance
     /// <summary>On the ground for good: the pause after a pull before the next, and after an attack before a pull; and the time between two lunges.</summary>
     public const int CrawlRest = 60, CrawlAfter = 15, LungeEvery = 600;
 
+    /// <summary>
+    /// The one-on-one fight: a leg as if it had 900 health, the head 2600, the chest and the stomach 2900; his damage; and a second and a half after standing up.
+    /// </summary>
+    public static readonly Alone Alone = new(Leg: 15000 / 900f, Head: 18000 / 2600f, Body: 20000 / 2900f, Harm: 1.28f, Stands: 45);
+
     /// <summary>What its blood is multiplied by.</summary>
     public const float Blood = 2;
 

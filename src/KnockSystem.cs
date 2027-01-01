@@ -25,7 +25,7 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
     public const int Lies = 45;
 
     /// <summary>In seconds: the knockout the game is given. It ends sooner, by <see cref="Lies"/>; were the mod gone, by itself.</summary>
-    const float Out = 4;
+    internal const float Out = 4;
 
     /// <summary>How much faster than elsewhere he gets up: after a knockout the game's people take eight seconds, too long to lie there at every hit.</summary>
     const float Quick = 2;
@@ -62,11 +62,20 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
     /// <summary>For other mods: how many were knocked down.</summary>
     public static int Knocks;
 
+    /// <summary>In the one-on-one fight: since when somebody stands again after a knockdown, for as long as no hit knocks him down.</summary>
+    readonly SortedDictionary<int, (CharacterId Who, long Tick)> _stood = [];
+
     Fall? Of(CharacterId who) => _falls.TryGetValue(who.Slot, out var f) && f.Who == who ? f : null;
 
     /// <summary>Whether <paramref name="who"/> lies or gets up after a hit; and how often he was hit since he last stood.</summary>
     public static bool Falls(World world, CharacterId who) => Hits(world, who) > 0;
     public static int Hits(World world, CharacterId who) => s_worlds.TryGetValue(world, out var s) && s.Of(who) is { } f ? f.Hits : 0;
+
+    /// <summary>He is on his feet again: in a one-on-one nothing knocks him down for a moment.</summary>
+    internal static void Stood(World world, CharacterId who)
+    {
+        if (Alone.On && s_worlds.TryGetValue(world, out var s)) s._stood[who.Slot] = (who, world.Tick);
+    }
 
     /// <summary>Somebody who lies for a moment only still counts for the leviathan as one who fights: whether he was after it, and shoots; null: he is up, or out for good.</summary>
     internal (bool Fights, bool Shoots)? Lying(CharacterId who, CharacterId titan) => Of(who) is { Woke: < 0 } f ? (f.Fights && f.Titan == titan, f.Shoots) : null;
@@ -82,6 +91,8 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
             known.Titan = titan;
             return;
         }
+        if (Alone.On && _stood.TryGetValue(who.Slot, out var up) && up.Who == who && world.Tick - up.Tick < Balance.Alone.Stands) return;
+        if (Alone.On && GrabSystem.Lies(world, who)) return;
         if (cold.Medical is not { Incapacitated: false } || cold.InSomething != HeldState.None || !cold.CarriedBy.IsNone || cold.ModHold is not null || cold.Aboard is not null || cold.IsImprisoned || Titans.Is(cold.RecordId)) return;
         var state = combat.StateOf(who);
         var fall = new Fall { Who = who, Titan = titan, Key = world.LastingIds.GetOrGive(who), Fights = state.TargetSlot == titan.Slot || cold.Gunning is not null && StandSystem.Aims(cold), Shoots = state.Ranged || cold.Gunning is not null, Site = cold.Gunning };
@@ -135,6 +146,13 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
             if (body.Incapacitated) cold.Launch = new Vector3(way.X, 0.35f, way.Y) * (14 * speed);
             return;
         }
+        if (Alone.On && fall.Hits > 0)
+        {
+            // One on one he goes on striking at somebody who is down: that hurts, but the fall neither begins again nor lasts longer.
+            fall.Hits++;
+            if (fall.Woke >= 0) body.WakeUp();
+            return;
+        }
         if (rolled) body.KoTimer = Out;
         if (!body.Incapacitated)
         {
@@ -157,6 +175,8 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
+        foreach (var (slot, up) in _stood.ToArray())
+            if (world.Tick - up.Tick >= Balance.Alone.Stands) _stood.Remove(slot);
         if (_falls.Count > 0)
             foreach (var command in commands) Told(command, false);
         foreach (var fall in _falls.Values.ToArray())
@@ -202,6 +222,14 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
     /// </summary>
     public static void PatchPose(Harmony harmony) => harmony.Patch(Patches.Method(typeof(CombatSystem), nameof(CombatSystem.RangedPoseOf)), prefix: new HarmonyMethod(typeof(KnockSystem), nameof(NoAim)));
 
+    /// <summary>
+    /// The game puts a tenth of those down for ten seconds more whom somebody goes for while they get up, hit or not. One on one that would be every tenth
+    /// knockdown: there nobody lies longer than from the first hit.
+    /// </summary>
+    public static void PatchRise(Harmony harmony) => harmony.Patch(Patches.Method(typeof(CombatSystem), "UnderAttackGettingUp"), prefix: new HarmonyMethod(typeof(KnockSystem), nameof(Rising)));
+
+    static bool Rising(World world, int t) => !Alone.On || world.Characters.IdOf(t) is var who && !Falls(world, who) && !GrabSystem.Lies(world, who);
+
     static volatile HashSet<CharacterId> s_rising = [];
 
     static bool NoAim(CharacterId id) => !s_rising.Contains(id);
@@ -236,13 +264,14 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
         // The game notices in its own step that he woke, and holds him then until he stands.
         if (CharacterFacts.GettingUp(cold, world.Tick))
         {
-            Hurry(world, fall, cold);
+            Hurry(world, ref fall.Stands, ref fall.Moved, cold);
             return true;
         }
         if (world.Tick - fall.Woke < 3) return true;
         Again(world, fall, true);
         Ground(world, s, cold);
         fall.Hits = 0;
+        Stood(world, fall.Who);
         if (fall.Site is { } site && cold.Gunning is null)
         {
             if (fall.Sent < 0)
@@ -275,22 +304,22 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
     }
 
     /// <summary>Plays the game's getting up faster, and lets him go as much sooner.</summary>
-    static void Hurry(World world, Fall fall, CharacterCold cold)
+    internal static void Hurry(World world, ref long stands, ref float last, CharacterCold cold)
     {
         if (cold.Animation is not { } drawn) return;
         float moved = drawn.ActionTime;
-        if (fall.Stands == 0) fall.Stands = cold.GettingUpUntil;
-        else if (moved > 0 && fall.Moved >= 0 && moved > fall.Moved)
+        if (stands == 0) stands = cold.GettingUpUntil;
+        else if (moved > 0 && last >= 0 && moved > last)
         {
-            if (cold.GettingUpUntil == fall.Stands)   // the movement has begun: from here
+            if (cold.GettingUpUntil == stands)   // the movement has begun: from here
             {
-                long until = world.Tick + (long)MathF.Ceiling((fall.Stands - world.Tick) / Quick);
-                if (cold.StaggeredUntil == fall.Stands) cold.StaggeredUntil = until;
+                long until = world.Tick + (long)MathF.Ceiling((stands - world.Tick) / Quick);
+                if (cold.StaggeredUntil == stands) cold.StaggeredUntil = until;
                 cold.GettingUpUntil = until;
             }
-            drawn.ActionTime = moved += (moved - fall.Moved) * (Quick - 1);
+            drawn.ActionTime = moved += (moved - last) * (Quick - 1);
         }
-        fall.Moved = moved;
+        last = moved;
     }
 
     #endregion
@@ -303,6 +332,7 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
     {
         s_worlds.AddOrUpdate(world, this);
         _world = world;
+        _stood.Clear();
         if (_saved is not { } data) return;
         _saved = null;
         try
@@ -404,6 +434,11 @@ public sealed class KnockSystem(CombatSystem combat, AimSystem aims, Action<stri
             hasher.Add(f.Start);
             hasher.Add(f.Woke);
             hasher.Add(f.Next.Count);
+        }
+        foreach (var (who, tick) in _stood.Values)
+        {
+            hasher.Add(who);
+            hasher.Add(tick);
         }
     }
 }

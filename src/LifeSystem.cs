@@ -76,6 +76,8 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
     /// <summary>The leviathans that are in the world.</summary>
     internal IEnumerable<Life> Here => _lives.Values.Where(l => !l.Id.IsNone);
 
+    internal static IEnumerable<(CharacterId Id, Life Life)> Of(World world) => s_worlds.TryGetValue(world, out var system) ? system.Here.Select(l => (l.Id, l)) : [];
+
     #region For the drawing
 
     /// <summary>The leviathans that lie as hills, and those that wait to be out of sight to become one: written by the tick, read by the picture.</summary>

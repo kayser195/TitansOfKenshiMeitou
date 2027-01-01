@@ -149,9 +149,26 @@ float region(int part, vec3 b)
 }
 
 
+// Blood on him from the second stage on, meitouCharacterValue.y: how much. Splashes, and runs down the sides from them.
+void bleed(inout vec3 albedo, inout float gloss, vec2 uv, vec3 b, float much)
+{
+    if (uv.x > 3.5) return;
+    bool shell = uv.x > 1.5;
+    float big = cloud(b * 0.055 + vec3(17.0, 3.0, 41.0)), run = cloud(vec3(b.x * 0.30, b.y * 0.035, b.z * 0.30) + vec3(5.0, 23.0, 9.0)), fine = grain(b * 1.1 + vec3(3.0));
+    float dry = (1.0 - much) * 0.22;
+    big -= dry; run -= dry;
+    float splash = smoothstep(0.50, 0.56, big + (fine - 0.5) * 0.10), runs = smoothstep(0.55, 0.60, run + (fine - 0.5) * 0.05) * smoothstep(0.40, 0.50, big);
+    float drops = smoothstep(0.72, 0.76, grain(b * 0.55 + vec3(11.0))) * smoothstep(0.38, 0.46, big);
+    float wet = clamp(max(splash, max(runs, drops)), 0.0, 1.0) * smoothstep(0.0, 0.15, much) * (shell ? 1.0 : 0.7);
+    vec3 red = mix(vec3(0.120, 0.006, 0.004), vec3(0.042, 0.003, 0.003), smoothstep(0.35, 0.65, cloud(b * 0.13)));
+    albedo = mix(albedo, red * (0.8 + 0.4 * fine), wet * 0.93);
+    gloss = mix(gloss, max(gloss, 0.42), wet);
+}
+
 void hookSurface(inout vec3 albedo, inout float gloss, inout float metal, inout float alpha, vec2 uv, vec4 meshColour, vec3 bind)
 {
     ancient(albedo, gloss, uv, bind);
+    if (meitouCharacterValue.y > 0.0) bleed(albedo, gloss, uv, bind, meitouCharacterValue.y);
     int part = int(meitouCharacterValue.x + 0.5);
     if (part <= 0) return;
     float lit = region(part, bind);

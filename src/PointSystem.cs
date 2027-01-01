@@ -204,6 +204,15 @@ public sealed class PointSystem : IPoseModifier
         bool shows = s_picked is { } p && p.Pixel == frame.Pointer && frame.Selected.Count > 0 && frame.UiVisible && !frame.ModalOpen && !frame.ContextMenuOpen;
         Glows = shows && s_drawn.ContainsKey(s_picked!.Value.Titan) ? (s_picked.Value.Titan, s_picked.Value.Part) : null;
         s_glow = Glows is { } g ? new(s_drawn[g.Titan].Key, g.Part < 0 ? 8 : g.Part + 1) : new(0, 0);
+        var bloody = LeviathanMusic.Bloody;
+        foreach (var id in s_bleeding.Keys.Where(id => !bloody.Contains(id)).ToArray()) s_bleeding.Remove(id);
+        if (frame.WorldNumber != s_bled)   // a loaded game: it has bled for long
+        {
+            if (frame.Snapshot.Tick >= 15) s_bled = frame.WorldNumber;
+            foreach (var id in bloody) s_bleeding[id] = 1;
+        }
+        foreach (var id in bloody) s_bleeding[id] = (float)Math.Min(1, s_bleeding.GetValueOrDefault(id) + (frame.Paused ? 0 : frame.Seconds * Math.Max(frame.Speed, 0) / Bleeds));
+        s_blood = [.. s_drawn.Where(d => bloody.Contains(d.Key)).Select(d => (d.Value.Key, s_bleeding[d.Key]))];
         var waiting = LifeSystem.Waiting;
         LifeSystem.InSight = waiting.Count == 0 ? [] : [.. frame.Snapshot.Characters.Where(c => waiting.Contains(c.Id) && InSight(frame, c.Position)).Select(c => c.Id)];
     }
@@ -221,6 +230,12 @@ public sealed class PointSystem : IPoseModifier
             .Select(x => frame.Project((x.From + x.To) / 2) is { } at ? $"{x.Part}={at.X:0},{at.Y:0}" : $"{x.Part}=-"));
 
     static FieldInfo? s_key;
+    /// <summary>The draw keys of the leviathans with blood on their plates.</summary>
+    static volatile (long Key, float Much)[] s_blood = [];
+    /// <summary>How much blood each has on it, and in how many seconds it comes.</summary>
+    static readonly Dictionary<CharacterId, float> s_bleeding = [];
+    const float Bleeds = 4;
+    static int s_bled = -1;
 
     /// <summary>
     /// The game runs surface hooks on worn things only, never on a body itself: the leviathan's body material gets the hook's number here, and its draw row the
@@ -251,7 +266,11 @@ public sealed class PointSystem : IPoseModifier
     static void Put(object l, ref Matrix4x4 previous)
     {
         var glow = s_glow;
-        if (glow.Item2 > 0 && s_key!.GetValue(l) is long key && key == glow.Item1) previous.M14 = glow.Item2;
+        var blood = s_blood;
+        if (glow.Item2 <= 0 && blood.Length == 0 || s_key!.GetValue(l) is not long key) return;
+        if (glow.Item2 > 0 && key == glow.Item1) previous.M14 = glow.Item2;
+        foreach (var (his, much) in blood)
+            if (his == key) previous.M24 = MathF.Max(much, 0.01f);
     }
 
     #endregion

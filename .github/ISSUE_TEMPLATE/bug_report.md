@@ -5,7 +5,7 @@ title: ""
 labels: bug
 ---
 
-**Mod version:** <!-- e.g. 1.1.0 (meitou.json, or the Workshop page) -->
+**Mod version:** <!-- e.g. 1.2.0 (meitou.json, or the Workshop page) -->
 
 **MeitouClient version:** <!-- e.g. 0.61.0 -->
 

@@ -6,16 +6,29 @@ namespace TitansOfKenshiMeitou;
 
 /// <summary>
 /// What holds for one boss, whatever the game does by itself. <see cref="Unblockable"/>: its attacks can be neither blocked nor dodged, only stepped away from.
+/// <see cref="Alone"/>: his numbers for the player's "Solo mode"; null: he has no such fight.
 /// </summary>
-public sealed record BossRules(bool Unblockable)
+public sealed record BossRules(bool Unblockable, Alone? Alone = null)
 {
     static readonly FrozenDictionary<string, BossRules> s_all = new Dictionary<string, BossRules>
     {
-        [Titans.C] = new(Unblockable: true),
+        [Titans.C] = new(Unblockable: true, Balance.Alone),
     }.ToFrozenDictionary();
 
     /// <summary>The rules of the creature made from <paramref name="record"/>; null: it is no boss.</summary>
     public static BossRules? Of(string record) => s_all.GetValueOrDefault(record);
+}
+
+/// <summary>
+/// The fight against one strong fighter. The boss keeps his health, so that a save and the setting are safe at any moment: the hits on him count more instead.
+/// </summary>
+/// <param name="Leg">What a hit on a leg is multiplied by, and <paramref name="Head"/> and <paramref name="Body"/> (chest and stomach) likewise, after everything else.</param>
+/// <param name="Harm">What the damage of his attacks is multiplied by.</param>
+/// <param name="Stands">In ticks, from standing up after a knockdown: for how long a hit hurts but knocks nobody down again.</param>
+public sealed record Alone(float Leg, float Head, float Body, float Harm, int Stands)
+{
+    /// <summary>Whether the player has chosen that fight.</summary>
+    public static bool On => TitansMod.Options.Player.OneOnOne;
 }
 
 /// <summary>

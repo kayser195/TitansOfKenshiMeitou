@@ -20,6 +20,8 @@ finished titan.
   body. Melee does 20% more to the head, chest and belly while it lies.
 - **Only crossbows? It comes for them.** When nobody fights it by hand, it growls and charges every 12 to 15 seconds.
 - **Bring about 30 well trained fighters.** Losing is part of it. The game can be saved at any moment of the fight.
+- **Or go alone.** The setting *Solo mode* makes it a fight for one strong fighter who can get out of the way of nearly everything.
+- **It has its own music**, which changes with the second stage.
 
 Every kill gives leviathan pearls, ten Edge grade weapons and one random Meitou polearm. The weapons can be any polearm, katana, sabre or
 hacker that somebody in your game sells or makes, also those of your other mods. It can be fought again, but how is for you to find out.
@@ -28,7 +30,10 @@ Barmen know somebody who can tell you more.
 ## Requirements
 
 - Kenshi with MeitouClient **0.61.0** or later. It does not work on vanilla Kenshi or RE_Kenshi.
-- No other mod. It works in a running game, without a new game or an import.
+- [Vanilla Style Music Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=3436247219) by Daichin and its
+  [Meitou Client port](https://steamcommunity.com/sharedfiles/filedetails/?id=3845877854) by Kureamono, for the music of the fight.
+  Without them everything works, just without battle music.
+- It works in a running game, without a new game or an import.
 - To build: the .NET 11 SDK and an installed MeitouClient.
 
 ## Install
@@ -44,6 +49,9 @@ The mod can be taken out of a save. The titan, its loot and what you left at the
 - **Fit the damage to my game:** on by default. Mods that make characters tougher, such as KenshiPatchesAndFixes or Forgiving Toughness,
   also make the fight easier. The mod notices them and sets the titan's damage to match.
 - **Leviathan damage:** your own number from 0.8 to 1.5, used only while the switch above is off.
+- **Solo mode:** off by default. Your hits on the titan count far more, and it uses all of its attacks against one person. A
+  knockdown never lasts longer than six seconds: a hit while you lie hurts, but doesn't keep you down. It can be switched at any time.
+- **Battle music:** on by default. Off, the game's own music goes on as ever.
 - **Shake the camera:** the ground shakes a little under the heavy blows. On by default, can be turned off.
 
 ## Other mods and updates
@@ -156,6 +164,11 @@ See [`CHANGELOG.md`](CHANGELOG.md).
 
 Whale and sea lion recordings in the titan's voice: NOAA Office of National Marine Sanctuaries and U.S. Navy, 2021, SanctSound,
 https://doi.org/10.25921/saca-sp25
+
+The music of the fight comes from [Vanilla Style Music Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=3436247219) by Daichin,
+which plays in MeitouClient through [Kureamono's port](https://steamcommunity.com/sharedfiles/filedetails/?id=3845877854). This mod contains none of it.
+
+The loot file's grades, pick lists and exclusions are by [TheIvoryDisaster](https://github.com/TheIvoryDisaster).
 
 ## Licence
 

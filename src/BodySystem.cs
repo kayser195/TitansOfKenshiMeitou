@@ -218,7 +218,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
 
     /// <summary>The turning steps: the first clip, whole angle and length in ticks. It takes the big one while more than this is left.</summary>
     static readonly (int Clip, float Angle, int Ticks) s_big = (6, 28 * Degree, 24), s_small = (8, 14 * Degree, 17);
-    const float BigFrom = 21 * Degree, TurnFrom = 10 * Degree;
+    const float BigFrom = 21 * Degree, TurnFrom = 10 * Degree, WalkFrom = 21 * Degree;
 
     /// <summary>The fastest turn of the game's own walk, degrees a second.</summary>
     public const float Limit = 40;
@@ -243,6 +243,10 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         /// <summary>The attack, or the clip of the turning step, under way.</summary>
         public int What;
         public float Yaw, From, Angle;
+        /// <summary>The turning step: whether it goes on from the one before, and the next one from it; when the last ended; how far it wanted to turn, and until when it goes on.</summary>
+        public bool CameOn, GoesOn;
+        public long Halted;
+        public float Wanted, Until;
         public long Start, Ready, TurnReady, Slammed = -SlamEvery, Acted, Ordered, PathUntil, Fought = -600;
         public int Last = -1, Before = -1;
         /// <summary>Where it stood at the end of the last tick.</summary>
@@ -408,6 +412,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
         _damage = TitansMod.Options.Player.FitDamage ? _fitted : TitansMod.Options.Player.Damage;
+        if (Alone.On) _damage *= Balance.Alone.Harm;
         grabs.Harm = Balance.Harm * _damage;
 
         var table = world.Characters;
@@ -500,7 +505,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             {
                 if (t == attack.Blow)
                 {
-                    var held = grabs.Close(world, body.Id, body.What == GrabLeft, body.Start, body.Place, body.Prey);
+                    var held = grabs.Close(world, body.Id, body.What == GrabLeft, body.Start, body.Place, Alone.On ? default : body.Prey);
                     (body.Missed, body.Prey) = (held is null, held ?? body.Prey);
                     if (held is not null) body.Hits++;
                 }
@@ -516,11 +521,12 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         }
         if (body.Doing == Doing.Turning)
         {
-            float part = Math.Min(1, (tick - body.Start) / (float)StepTicks(body));
-            body.Yaw = body.From + body.Angle * Eased(part, StepTicks(body));
-            if (part >= 1)
+            int left = StepTicks(body) - (int)(tick - body.Start);
+            if (left == Soft) body.GoesOn = GoesOn(body, foes, size, body.From + body.Angle - hot.Yaw);
+            body.Yaw = body.From + body.Angle * Stepped(body, tick);
+            if (left <= 0)
             {
-                body.Doing = Doing.Standing;
+                (body.Doing, body.Halted) = (Doing.Standing, tick);
                 hot.Yaw = body.Yaw;
                 foes = Foes(world, s, cold, hot);
             }
@@ -623,8 +629,8 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             }
             if (a == body.Last || a == body.Before) worth /= 2;
             if (due) worth += 100;
-            if (n == 0 || a == Slam && (hold || n < 4 || tick - body.Slammed < SlamEvery)) continue;
-            if (a == body.Last && a == body.Before || a == Sweep && n < 2)
+            if (n == 0 || a == Slam && (hold || n < (Alone.On ? 1 : 4) || tick - body.Slammed < SlamEvery)) continue;
+            if (a == body.Last && a == body.Before || a == Sweep && n < 2 && !Alone.On)
             {
                 if (spare < 0 || a != Sweep) spare = a;
                 continue;
@@ -693,26 +699,54 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
     }
 
     /// <summary>
-    /// How far a turning step is, turn and clip alike: they start and end softly over <see cref="Soft"/> ticks. The clip's planted feet go back by just as much as
-    /// the body turns, so as long as both follow this they stand still.
+    /// How far a turning step is, turn and clip alike: even, but it starts and ends softly over <see cref="Soft"/> ticks where no other step comes before or after
+    /// it. So a long turn is one movement, and takes as long as its steps. The clip's planted feet go back by just as much as the body turns, so as long as both
+    /// follow this they stand still.
     /// </summary>
-    static float Eased(float part, int ticks)
+    static float Stepped(Body body, long tick)
     {
-        float r = Soft / (float)ticks, top = 1 / (1 - r);
-        return part < r ? top * part * part / (2 * r) : part > 1 - r ? 1 - top * (1 - part) * (1 - part) / (2 * r) : top * (part - r / 2);
+        float ticks = StepTicks(body), t = Math.Clamp(tick - body.Start, 0, ticks), left = ticks - t;
+        if (!body.GoesOn && left < Soft) t = ticks - Soft * (1 - Halting(1 - left / Soft));
+        else if (!body.CameOn && t < Soft) t = Soft * (1 - Halting(1 - t / Soft));
+        return t / ticks;
     }
 
-    const int Soft = 3;
+    /// <summary>From the even speed to a halt, in the time and over the way the even speed takes for it.</summary>
+    static float Halting(float u) => u + u * u - u * u * u;
+
+    const int Soft = 6;
+
+    /// <summary>
+    /// Whether another step the same way follows the one that ends in <see cref="Soft"/> ticks, as <see cref="Choose"/>, <see cref="Turn(List{Foe}, float)"/> and the
+    /// others will find then if everybody stays where he is. If not, it only ends more suddenly or begins anew: what it does is not decided here.
+    /// </summary>
+    /// <param name="rest">How far the step still turns from where <paramref name="foes"/> are seen from.</param>
+    static bool GoesOn(Body body, List<Foe> foes, float size, float rest)
+    {
+        bool Same(float angle, float least) => MathF.Abs(angle) >= least && angle > 0 == body.Angle > 0;
+        if (body.Until > 0) return Same(body.Wanted - body.Angle, body.Until);
+        var (sin, cos) = MathF.SinCos(rest);
+        List<Foe> then = [.. foes.Select(f => f with { Local = new(f.Local.X * cos - f.Local.Y * sin, f.Local.X * sin + f.Local.Y * cos) })];
+        if (then.Count == 0) return false;
+        for (int a = 0; a < Slam; a++)
+            if (then.Any(f => Reaches(a, f.Local, size))) return false;
+        if (Turn(then, size) is { } turn) return Same(turn, TurnFrom);
+        var nearest = then.MinBy(f => f.Distance + (f.Lies ? Far : 0));
+        return nearest.Distance > SweepTo && Same(MathF.Atan2(nearest.Local.X, nearest.Local.Y), WalkFrom);
+    }
 
     static int StepTicks(Body body) => body.What >= s_small.Clip ? s_small.Ticks : s_big.Ticks;
 
-    void Face(Body body, float angle, long tick)
+    /// <param name="until">For a turn towards one heading: from how far off another step follows; 0: whom it reaches says so.</param>
+    void Face(Body body, float angle, long tick, float until = 0)
     {
         body.Doing = Doing.Standing;
         if (tick < body.TurnReady) return;
         var step = MathF.Abs(angle) > BigFrom ? s_big : s_small;
         (body.Doing, body.Start, body.From) = (Doing.Turning, tick, body.Yaw);
+        bool on = body.GoesOn && body.Halted == tick && angle > 0 == body.Angle > 0;
         (body.What, body.Angle) = angle > 0 ? (step.Clip, step.Angle) : (step.Clip + 1, -step.Angle);
+        (body.CameOn, body.GoesOn, body.Wanted, body.Until) = (on, false, angle, until);
         body.Turns++;
     }
 
@@ -740,7 +774,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             return Vector2.Zero;
         }
         float off = MathF.Atan2(nearest.Local.X, nearest.Local.Y);
-        if (MathF.Abs(off) > 21 * Degree)
+        if (MathF.Abs(off) > WalkFrom)
         {
             Face(body, off, tick);
             return Vector2.Zero;
@@ -813,7 +847,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         }
         long big = Math.Max(body.Charged, body.SlamEnded);
         bool grabbed = tick - body.Grabbed < Attacks[GrabLeft].Ticks + Balance.GrabApart;
-        if (stage is 2 or 3 && tick - body.Angry >= Balance.FirstRampage && tick - body.Raged >= Balance.RampageEvery && foes.Count(f => f.Distance < Balance.RampageNear) >= Balance.RampageCrowd)
+        if (stage is 2 or 3 && tick - body.Angry >= Balance.FirstRampage && tick - body.Raged >= Balance.RampageEvery && foes.Count(f => f.Distance < Balance.RampageNear) >= (Alone.On ? 1 : Balance.RampageCrowd))
         {
             hold = true;
             // The slam is none of those it keeps from.
@@ -844,7 +878,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             int n = 0, sides = 0;
             foreach (var f in foes)
                 if (f.Distance < Balance.JumpTo) (n, sides) = (n + 1, sides | 1 << (MathF.Abs(f.Local.X) > MathF.Abs(f.Local.Y) ? f.Local.X > 0 ? 0 : 1 : f.Local.Y > 0 ? 2 : 3));
-            return n >= Balance.JumpCrowd && (sides & sides - 1) != 0;
+            return Alone.On ? n > 0 : n >= Balance.JumpCrowd && (sides & sides - 1) != 0;
         }
 
         // The ground under its feet is about level, and not deep under water.
@@ -875,14 +909,14 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             || tick - Math.Max(Math.Max(body.Charged, body.Jumped), body.Raged + Attacks[Rampage].Ticks) < Balance.GrabApart)) return false;
         // Later the rampage goes before it: no grab while one is due, or would be before the grab is over.
         if (forced < 0 && !Risen(body, tick) && tick + Attacks[GrabLeft].Ticks + Balance.GrabApart - Math.Max(body.Raged + Balance.RampageEvery, body.Angry + Balance.FirstRampage) >= 0
-            && foes.Count(f => f.Distance < Balance.RampageNear) >= Balance.RampageCrowd) return false;
+            && foes.Count(f => f.Distance < Balance.RampageNear) >= (Alone.On ? 1 : Balance.RampageCrowd)) return false;
         var hot = world.Characters.Next[s];
         Foe? prey = null, aside = null;
         if (!grabs.Runs(world)) return false;
         foreach (var f in foes)
         {
             if (f.Shoots || !GrabSystem.Takes(world, f.Slot) || MathF.Abs(world.Characters.Next[f.Slot].Position.Y - hot.Position.Y) > SameGround / 2
-                || world.Characters.Cold(f.Slot) is { LastingId: { IsNone: false } key } && key == body.Prey) continue;
+                || world.Characters.Cold(f.Slot) is { LastingId: { IsNone: false } key } && key == body.Prey && !Alone.On) continue;
             if (MathF.Abs(f.Local.X) < GrabSystem.Beside && f.Local.Y is > GrabSystem.From and < GrabSystem.To)
             {
                 if (prey is not { } best || MathF.Abs(f.Local.X) < MathF.Abs(best.Local.X)) prey = f;
@@ -904,7 +938,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         if (aside is not { } to || tick < body.TurnReady || body.Ready - tick > 45 || tick - body.Aimed < 120 && !(tick - body.Aimed < 45 && !body.Twice)) return false;
         body.Twice = tick - body.Aimed < 45;
         body.Aimed = tick;
-        Face(body, MathF.Atan2(to.Local.X, to.Local.Y), tick);
+        Face(body, MathF.Atan2(to.Local.X, to.Local.Y), tick, body.Twice ? MathF.Tau : TurnFrom);
         return body.Doing == Doing.Turning;
     }
 
@@ -1003,7 +1037,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         }
 
         float off = MathF.IEEERemainder(lane.Yaw - body.Yaw, MathF.Tau);
-        if (MathF.Abs(off) > ChargeAim) Face(body, off, tick);
+        if (MathF.Abs(off) > ChargeAim) Face(body, off, tick, ChargeAim);
         else
         {
             body.Doing = Doing.Standing;
@@ -1430,7 +1464,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         {
             Doing.Attacking when !FromGround(body.What) => CombatMove.Clip(Titans.Clip(Attacks[body.What].Clip), Along(body, tick - body.Start)),
             Doing.Charging => CombatMove.Clip(Titans.Clip(Titans.Charge + body.Run), Math.Clamp((tick - body.Start) / (float)ChargeTicks[body.Run], 0, 1)),
-            Doing.Turning => CombatMove.Clip(Titans.Clip(body.What), Eased(Math.Clamp((tick - body.Start) / (float)StepTicks(body), 0, 1), StepTicks(body))),
+            Doing.Turning => CombatMove.Clip(Titans.Clip(body.What), Stepped(body, tick)),
             Doing.Standing when body.Calm != FallSystem.Titan.Never => CombatMove.Clip(Titans.Clip(Titans.Stand), Math.Max(0, tick - body.Calm) % Stand / (float)Stand),
             _ => null,
         };
@@ -1447,6 +1481,8 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             hasher.Add(b.Yaw);
             hasher.Add(b.From);
             hasher.Add(b.Start);
+            hasher.Add(b.CameOn);
+            hasher.Add(b.GoesOn);
             hasher.Add(b.Ready);
             hasher.Add(b.Last);
             hasher.Add(b.Run);

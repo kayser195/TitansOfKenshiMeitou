@@ -50,7 +50,7 @@ public sealed class Presence : ICameraModifier
 
     #region Loudness and size
 
-    const float Roar = 1.1f, Growl = 0.6f, Groan = 0.6f, Crash = 0.6f, Breath = 0.6f;
+    const float DeepRoar = 1.6f, Roar = 1.1f, Growl = 0.6f, Groan = 0.6f, Crash = 0.6f, Breath = 0.6f;
     static float Step(int force) => force switch { 3 => 0.8f, 2 => 0.6f, _ => 0.3f };
 
     #endregion
@@ -158,10 +158,13 @@ public sealed class Presence : ICameraModifier
             }
             if (s_roars.TryGetValue(clip, out int roar) && Due(roar))
             {
-                Voice("roar.wav", Roar, 0.4f);
-                beast.Roars = Environment.TickCount64 + 4500;
+                bool fury = clip == "tok_rage" && LeviathanMusic.Bloody.Contains(c.Id);
+                Voice(fury ? "roar-deep.wav" : "roar.wav", fury ? DeepRoar : Roar, 0.4f);
+                beast.Roars = Environment.TickCount64 + (fury ? 6500 : 4500);
+                if (fury) Shake(frame, c.Position, 1.6f);
                 beast.Growls = null;
             }
+            if (clip == "tok_rage" && LeviathanMusic.Bloody.Contains(c.Id)) Ring(context, c, before, now);
             if (s_falls.TryGetValue(clip, out int ground))
             {
                 if (began)
@@ -262,6 +265,24 @@ public sealed class Presence : ICameraModifier
         if (force == 4)
             for (int k = 0; k < 4; k++) context.PlayEffect(Dust, EffectAnchor.At(Place(c, k % 2 == 0 ? 62 : -62, k < 2 ? 60 : -30)).Sized(2.6f).LitTranslucent(), 0.3f);
         Told?.Invoke($"DUST tick {frame.Snapshot.Tick} size {size} at {at.X:0} {at.Y:0} {at.Z:0}, foot {c.Position.Y:0}");
+    }
+
+    /// <summary>The roar of the second stage: two rings of dust round him, the second farther out.</summary>
+    static void Ring(ModContext context, CharacterSnapshot c, float before, float now)
+    {
+        if (!context.HasEffect(Dust) || c.Position.Y < Meitou.Data.World.WorldWater.Height) return;
+        for (int ring = 0; ring < 2; ring++)
+        {
+            float due = ring * 7;
+            if (!(before < due && now >= due)) continue;
+            int n = 8 + ring * 4;
+            for (int k = 0; k < n; k++)
+            {
+                float a = MathF.Tau * (k + ring * 0.5f) / n, far = 110 + ring * 60;
+                context.PlayEffect(Dust, EffectAnchor.At(Place(c, far * MathF.Sin(a), far * 1.15f * MathF.Cos(a))).Sized(0.9f + ring * 0.2f).LitTranslucent(), 0.3f);
+            }
+            Told?.Invoke($"RING {ring}");
+        }
     }
 
     /// <summary>The clouds of <c>tok_dust.pu</c>: made of the game's own smoke and stones, because its foot dust hardly shows under feet of this size.</summary>

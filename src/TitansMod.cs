@@ -25,6 +25,7 @@ public sealed class TitansMod : IMod, IModDataPhase
         Patches.Put(context.Log, "shell", "the leviathan has no shell", () => Titans.Dress(context.Harmony));
         Patches.Put(context.Log, "orders", "an order given to somebody who is just getting up is lost", () => KnockSystem.Patch(context.Harmony));
         Patches.Put(context.Log, "aiming", "crossbowmen stand up at once after a hit and wait", () => KnockSystem.PatchPose(context.Harmony));
+        Patches.Put(context.Log, "rising", "in solo mode one of ten knockdowns lasts ten seconds longer", () => KnockSystem.PatchRise(context.Harmony));
         Loot.Prepare(context.Data, context.KenshiDataDir, context.Log);
         _ = Task.Run(Warm);
         _ = Task.Run(() => Skin.Load(context.Data, context.KenshiDataDir, context.Folder, context.Log));
@@ -54,6 +55,7 @@ public sealed class TitansMod : IMod, IModDataPhase
         context.AddSystem("rules", _ => rules!, SystemAnchor.End);   // last: the last answer about a defence counts
         context.AddSystem("home", build => new HomeSystem(build.Find<PopulationSystem>() ?? throw new InvalidOperationException("no population system"), build.Data, lives!, context.Log), SystemAnchor.End);
         context.AddSystem("oldman", build => new OldMan(build.Find<PopulationSystem>()!, build.Data, lives!, context.Log), SystemAnchor.End);
+        context.AddSystem("music", _ => new Music(context.Log), SystemAnchor.End);
         OldMan.Register(context);
         context.AddPlacementRule(new PlacementRule { Refuse = HomeSystem.Refuse });
         context.AddCombatMove(FallSystem.Move);
@@ -67,6 +69,8 @@ public sealed class TitansMod : IMod, IModDataPhase
         context.AddFrame(Remains.Frame);
         context.AddFrame(PointSystem.Frame);
         Presence.Use(context);
+        Music.Use(context);
+        if (Patches.Put(context.Log, "music", "the fight has no music of its own", () => Music.Patch(context.Harmony))) context.AddFrame(Music.Frame);
         context.AddFrame(Presence.Frame);
         context.AddCameraModifier(new Presence());
         Patches.Put(context.Log, "voice", "the game's own leviathan sounds are heard along with Old Marrow's", () => Presence.Patch(context.Harmony));
@@ -102,8 +106,14 @@ public sealed class TitansMod : IMod, IModDataPhase
         [Setting("Leviathan damage", Hint = "How hard all of its attacks hit while the switch above is off. 1 is the normal fight.", Min = 0.8, Max = 1.5, Step = 0.05, Server = true)]
         public float Damage { get; set; } = 1;
 
+        [Setting("Solo mode", Hint = "On: Old Marrow is made for one strong fighter. Your hits on him count far more, and he uses all of his attacks against one person. Off: the normal fight, for about 30 people. You can change it at any time, also in a fight.", Server = true)]
+        public bool OneOnOne { get; set; }
+
         [Setting("Shake the camera", Hint = "On: the ground shakes a little under Old Marrow's heavy blows, less the farther away you are. Off: the camera stays still.")]
         public bool Shake { get; set; } = true;
+
+        [Setting("Battle music", Hint = "On: the fights with titans have music, if you also play with Vanilla Style Music Expanded and its Meitou port. Off: the game's music goes on as ever.")]
+        public bool Music { get; set; } = true;
     }
 
     /// <summary>The right-click rows: attack a chosen part of the leviathan. A gunner on a turret gets the turret's own order.</summary>
