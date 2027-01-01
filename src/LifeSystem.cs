@@ -464,6 +464,8 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
             life.Falls.Write(writer, now);
             life.Body.Write(writer, now);
         }
+        // Added in 1.1, after all that 1.0 reads.
+        foreach (var life in _lives.Values) writer.Write(now - life.Body.Melee);
     }
 
     public void Read(Stream stream)
@@ -485,6 +487,7 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
                 return;
             }
             int count = reader.ReadInt32();
+            var read = new List<Life>();
             for (int n = 0; n < count; n++)
             {
                 var life = new Life(new LastingId(reader.ReadUInt64())) { State = (Phase)reader.ReadByte(), Since = now - reader.ReadInt64(), Fought = reader.ReadDouble(), Name = reader.ReadString() };
@@ -495,7 +498,9 @@ public sealed class LifeSystem(Action<string> log) : ITickSystem, IWorldReady, I
                 life.Falls = FallSystem.Titan.Read(reader, now);
                 life.Body = BodySystem.Body.Read(reader, now);
                 _lives[life.Key.Value] = life;
+                read.Add(life);
             }
+            if (reader.BaseStream.Length - reader.BaseStream.Position >= 8L * count) foreach (var life in read) life.Body.Melee = now - reader.ReadInt64();
             log($"{count} leviathan(s) in the save, tick {now}");
         }
         catch (Exception e) when (e is IOException or ArgumentException or OverflowException)

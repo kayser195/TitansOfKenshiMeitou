@@ -3,7 +3,7 @@ Something old sleeps on the Leviathan Coast. Hunters took it for a grave.
 
 [b]Titans of Kenshi Meitou[/b] adds giant raid bosses that fit into Kenshi's world. Version 1 brings the first one: an ancient leviathan that has survived countless battles, with the weapons of dead hunters still stuck in its back.
 
-[b]Requires MeitouClient 0.57.0 or later.[/b] It does not work on vanilla Kenshi or RE_Kenshi.
+[b]Requires MeitouClient 0.61.0 or later.[/b] It does not work on vanilla Kenshi or RE_Kenshi.
 
 [h2]The fight[/h2]
 [list]

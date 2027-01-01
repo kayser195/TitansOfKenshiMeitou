@@ -1,1 +1,1 @@
-{ "id": "TitansOfKenshiMeitou", "apiVersion": 11, "version": "1.0.0", "assemblies": ["TitansOfKenshiMeitou.dll"], "entry": "TitansOfKenshiMeitou.TitansMod", "gameVersion": ">=0.57.0", "characterSurface": {"file": "ancient.glsl"}}
+{ "id": "TitansOfKenshiMeitou", "apiVersion": 11, "version": "1.1.0", "assemblies": ["TitansOfKenshiMeitou.dll"], "entry": "TitansOfKenshiMeitou.TitansMod", "gameVersion": ">=0.61.0", "characterSurface": {"file": "ancient.glsl"}}

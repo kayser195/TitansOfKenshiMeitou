@@ -25,7 +25,10 @@ public sealed class TitansMod : IMod, IModDataPhase
         Patches.Put(context.Log, "shell", "the leviathan has no shell", () => Titans.Dress(context.Harmony));
         Patches.Put(context.Log, "orders", "an order given to somebody who is just getting up is lost", () => KnockSystem.Patch(context.Harmony));
         Patches.Put(context.Log, "aiming", "crossbowmen stand up at once after a hit and wait", () => KnockSystem.PatchPose(context.Harmony));
+        Loot.Prepare(context.Data, context.KenshiDataDir, context.Log);
         _ = Task.Run(Warm);
+        _ = Task.Run(() => Skin.Load(context.Data, context.KenshiDataDir, context.Folder, context.Log));
+        Patches.Put(context.Log, "pointing", "a click on somebody who stands before the leviathan can go to the leviathan", () => PointSystem.PatchBody(context.Harmony));
         context.AddSettings(Options.Player);
         BodySystem.Fit = () => Balance.Fitted(CombatConstants.FromDatabase(context.Data), context.Log);
         context.RegisterCommand("titan", new TitanCommandCodec(), static (_, command) => command.Seat == 0);

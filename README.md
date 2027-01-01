@@ -1,6 +1,6 @@
 # Titans of Kenshi Meitou
 
-`TitansOfKenshiMeitou`: a [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod for Kenshi (0.57.0 or later) that adds giant raid
+`TitansOfKenshiMeitou`: a [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod for Kenshi (0.61.0 or later) that adds giant raid
 bosses to the world. Version 1 has the first one, an ancient leviathan on the Leviathan Coast. Each later major version adds one more
 finished titan.
 
@@ -10,22 +10,24 @@ finished titan.
 
 ## The fight
 
-- **You choose what to hit.** Point at a leg, the head, the chest or the belly and right-click. The squad goes for exactly that part, up to
-  three fighters at a leg.
+- **You choose what to hit.** Point at a leg, the head, the chest or the belly and right-click. The part under the mouse lights up, and the
+  squad goes for exactly that part, up to three fighters at a leg.
 - **Bring it down first.** While it stands, its head, chest and belly take 90% less damage. When a leg breaks, it falls and lies open for a
   short time.
 - **Nothing can be blocked.** Its attacks can be seen coming, so move your people out of the way. They don't do that on their own.
 - **Two broken legs** start its second stage, with new attacks. Broken legs don't stop it, and four broken legs don't either.
 - **Crossbows only support.** Bolts lose 50% of their damage at the legs while it stands and 20% while it lies, 90% and 50% at the head and
   body. Melee does 20% more to the head, chest and belly while it lies.
+- **Only crossbows? It comes for them.** When nobody fights it by hand, it growls and charges every 12 to 15 seconds.
 - **Bring about 30 well trained fighters.** Losing is part of it. The game can be saved at any moment of the fight.
 
-Every kill gives leviathan pearls, Edge grade weapons and one random Meitou polearm. It can be fought again, but how is for you to find out.
+Every kill gives leviathan pearls, ten Edge grade weapons and one random Meitou polearm. The weapons can be any polearm, katana, sabre or
+hacker that somebody in your game sells or makes, also those of your other mods. It can be fought again, but how is for you to find out.
 Barmen know somebody who can tell you more.
 
 ## Requirements
 
-- Kenshi with MeitouClient **0.57.0** or later. It does not work on vanilla Kenshi or RE_Kenshi.
+- Kenshi with MeitouClient **0.61.0** or later. It does not work on vanilla Kenshi or RE_Kenshi.
 - No other mod. It works in a running game, without a new game or an import.
 - To build: the .NET 11 SDK and an installed MeitouClient.
 
@@ -51,14 +53,40 @@ The mod can be taken out of a save. The titan, its loot and what you left at the
 - **Normal leviathans** stay as they are.
 - **After a MeitouClient update** the mod stays on. If a part no longer fits, only that part turns off, with a notice.
 
+## Add loot from your own mod
+
+Any mod can add things to what a kill leaves, without code. Put a text file named `titans-loot.json` into your mod's folder, next to its
+`.mod` file:
+
+```json
+{
+  "loot": [
+    { "boss": "leviathan", "item": "10-MyMod.mod", "chance": 25 },
+    { "boss": "leviathan", "item": "11-MyMod.mod", "chance": 100, "amount": 3 }
+  ]
+}
+```
+
+- `boss`: which titan. So far there is only `leviathan`.
+- `item`: the item's id as the Forgotten Construction Set shows it (*String ID*). Weapons, armour, crossbows, backpacks, robot limbs, maps,
+  blueprints (the id of the research) and all other items work, from your mod or the base game.
+- `chance`: in percent, above 0 and up to 100. Without it the item always comes.
+- `amount`: how many, from 1 to 100. Without it one.
+
+Every entry is rolled by itself, and nothing the titan gives anyway is taken away. Weapons come in an Edge grade, armour, crossbows and robot
+limbs in Specialist grade. An entry with a mistake is left out, and a line in the log that starts with `loot:` says why. The player needs no
+setting: it works as soon as both mods are on. A polearm, katana, sabre or hacker that a shop sells can already be among the titan's weapons
+without this file.
+
 ## Multiplayer
 
 Not supported and never tested. Use it at your own risk.
 
-## No game files
+## What is in it
 
-The titan's body is drawn from your own Kenshi installation. The mod adds only its own things on top: a shell with plates and old weapons, a
-shader for the skin, animations that hold movements but no model, sounds and data.
+The titan's body is drawn from your own Kenshi installation. The mod adds its own things on top: a shell with plates and old weapons, a
+shader for the skin, animations that hold movements but no model, sounds and data. One thing is made from the game's: the picture of the
+titan's hide (`tok_leviathan_d.dds` and `tok_leviathan_n.dds`) is the game's own, made sharper and with finer detail added.
 
 ## Build
 
@@ -66,7 +94,7 @@ shader for the skin, animations that hold movements but no model, sounds and dat
 dotnet build -c Release -p:MeitouGameDir=/path/to/MeitouClient
 ```
 
-Without the path it looks for MeitouClient 0.53.0 in `~/.local/share/Meitou/versions/`, the oldest version the code builds against. The output
+Without the path it looks for MeitouClient 0.61.0 in `~/.local/share/Meitou/versions/`, the oldest version the code builds against. The output
 folder `bin/Release/TitansOfKenshiMeitou/` is the finished mod.
 
 - `src/`: the code. `src/data/` holds numbers read from the mod's own animations (where the feet, the belly and the mouth are).

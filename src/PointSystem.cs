@@ -11,7 +11,8 @@ namespace TitansOfKenshiMeitou;
 
 /// <summary>
 /// Pointing at a part: with fighters selected, the part of a test leviathan under the mouse glows, and a plain right click orders them to attack it.
-/// The parts are capsules round the bones as they are drawn, so they follow every pose. Drawing and interface only.
+/// What the mouse meets is the surface as it is drawn (<see cref="Skin"/>), so every spot of him is a part in every pose; a body that cannot be read has rods
+/// round its bones instead. Drawing and interface only.
 /// </summary>
 public sealed class PointSystem : IPoseModifier
 {
@@ -24,10 +25,40 @@ public sealed class PointSystem : IPoseModifier
         [(["Bip01 Spine1", "Bip01 Spine2", "Bip01 Neck"], 26)], [(["Bip01 Spine1", "Bip01 Pelvis"], 34), (["Bip01 Pelvis", "Bip01 Tail"], 42)],
     ];
 
-    sealed record Drawn(long Key, (Vector3 From, Vector3 To, float Radius, int Part)[] Shapes);
+    sealed record Drawn(long Key, (Vector3 From, Vector3 To, float Radius, int Part)[] Shapes)
+    {
+        /// <summary>The surface in this pose; null: the hill, or a body that cannot be read.</summary>
+        public Skin.Posed? Skin { get; init; }
+
+        /// <summary>How far along a ray it is met first, and the part there.</summary>
+        public (float T, int Part)? Meets(Vector3 origin, Vector3 ray)
+        {
+            if (_asked is { } last && last.Origin == origin && last.Ray == ray) return last.Met;
+            var met = Seek(origin, ray);
+            _asked = new(origin, ray, met);
+            return met;
+        }
+
+        /// <summary>Where it stood when it was drawn. Off the screen nothing is drawn, and after loading another save the last picture is of another place.</summary>
+        public Vector3 At { get; init; }
+        public bool Near(Vector3 now) => new Vector2(now.X - At.X, now.Z - At.Z).LengthSquared() < 200 * 200;
+
+        /// <summary>The last ray and what it met: the game asks for the same one several times a frame.</summary>
+        sealed record Asked(Vector3 Origin, Vector3 Ray, (float T, int Part)? Met);
+        volatile Asked? _asked;
+
+        (float T, int Part)? Seek(Vector3 origin, Vector3 ray)
+        {
+            if (Skin is { } skin) return skin.Meets(origin, ray);
+            (float T, int Part)? best = null;
+            foreach (var (from, to, radius, part) in Shapes)
+                if (Shape.Enter(origin, ray, from, to, radius) is { } t && !(t >= best?.T)) best = (t, part);
+            return best;
+        }
+    }
 
     static readonly ConcurrentDictionary<CharacterId, Drawn> s_drawn = new();
-    static HashSet<CharacterId> s_titans = [];
+    static volatile HashSet<CharacterId> s_titans = [];
 
     /// <summary>What the last pick met, and where the mouse was; the glow follows it.</summary>
     static (CharacterId Titan, int Part, Vector2 Pixel)? s_picked;
@@ -52,54 +83,81 @@ public sealed class PointSystem : IPoseModifier
                 for (int k = 0; k + 1 < bones.Length; k++)
                     if (pose.Bone(bones[k]) is { } a && pose.Bone(bones[k + 1]) is { } b)
                         shapes.Add((Vector3.Transform(pose.Position(a), context.World), Vector3.Transform(pose.Position(b), context.World), radius * context.Scale, part));
-        s_drawn[id] = new Drawn(context.CharacterKey, [.. shapes]);
+        s_drawn[id] = new Drawn(context.CharacterKey, [.. shapes]) { At = context.World.Translation };
+    }
+
+    /// <summary>The last word on the pose, after the feet were put on the ground: the surface follows it.</summary>
+    public void ModifyPalette(in PoseModifierContext context, Span<Matrix4x4> palette)
+    {
+        if (context.IsPortrait || !Skin.Ready || context.Character is not { } id || LifeSystem.Hills.Contains(id) || !s_drawn.TryGetValue(id, out var drawn)) return;
+        var bones = new Matrix4x4[Math.Min(context.Rig.BoneCount, palette.Length)];
+        for (int h = 0; h < bones.Length; h++) bones[h] = palette[h] * context.World;
+        s_drawn[id] = new Drawn(drawn.Key, drawn.Shapes) { At = drawn.At, Skin = new Skin.Posed(bones) };
     }
 
     #endregion
 
     #region Pick and order
 
-    /// <summary>The part of a leviathan the ray meets first, with nobody of the player's in front of it.</summary>
+    /// <summary>The part of a leviathan the ray meets first.</summary>
     static (CharacterSnapshot Titan, int Part, float T)? Meet(UiPickContext context)
     {
         (CharacterSnapshot Titan, int Part, float T)? best = null;
         foreach (var c in context.Snapshot.Characters)
-        {
-            if (!Titans.Is(c.RecordId) || c.Body is { Dead: true } || !s_drawn.TryGetValue(c.Id, out var drawn)) continue;
-            foreach (var (from, to, radius, part) in drawn.Shapes)
-                if (FallSystem.Label(c.Id, part) is not null && Shape.Enter(context.Origin, context.Direction, from, to, radius) is { } t && (best is null || t < best.Value.T)) best = (c, part, t);
-        }
-        if (best is not { } met || context.Obscured(met.T)) return null;
-        foreach (var c in context.Snapshot.Characters)
-        {
-            if (Titans.Is(c.RecordId)) continue;
-            var middle = c.Position + new Vector3(0, 9, 0);
-            float along = Vector3.Dot(middle - context.Origin, context.Direction);
-            if (along <= 0 || along > met.T) continue;
-            var off = context.Origin + context.Direction * along - middle;
-            if (new Vector2(off.X, off.Z).Length() < 4 && MathF.Abs(off.Y) < 10) return null;
-        }
-        // Something to take or open that lies in front of it, or right at its foot, keeps the click.
-        foreach (var item in context.Snapshot.GroundItems) if (Before(item.Position + new Vector3(0, 1, 0), 5)) return null;
-        foreach (var box in context.Snapshot.Containers) if (Before(box.Position + new Vector3(0, 5, 0), 8)) return null;
-        return met;
+            if (Titans.Is(c.RecordId) && c.Body is not { Dead: true } && s_drawn.TryGetValue(c.Id, out var drawn) && drawn.Near(c.Position) && drawn.Meets(context.Origin, context.Direction) is { } hit && !(hit.T >= best?.T))
+                best = (c, Has(c.Id, hit.Part), hit.T);
+        return best is not { } met || context.Obscured(met.T) ? null : met;
+    }
 
-        bool Before(Vector3 at, float room)
-        {
-            float along = Vector3.Dot(at - context.Origin, context.Direction);
-            return along > 0 && along < met.T + 15 && Vector3.DistanceSquared(context.Origin + context.Direction * along, at) < room * room;
-        }
+    /// <summary>The part, or where another mod took that one away, the next one that is there: the other half of the body, or the whole thing.</summary>
+    static int Has(CharacterId id, int part)
+    {
+        foreach (int other in (ReadOnlySpan<int>)[part, part == Parts.Chest ? Parts.Stomach : Parts.Chest, Parts.Stomach])
+            if (FallSystem.Label(id, other) is not null) return other;
+        return -1;
+    }
+
+    /// <summary>Whether somebody a click would do something with stands before it: he keeps the click (the game takes what is nearest), and the part does not glow.</summary>
+    static bool Covered(UiPickContext context, float t)
+    {
+        foreach (var c in context.Snapshot.Characters)
+            if (!Titans.Is(c.RecordId) && (c.Down || c.Body is { Dead: true } or { NeedsAid: true }) && Vector3.DistanceSquared(c.Position, context.Origin) < t * t
+                && Shape.Enter(context.Origin, context.Direction, c.Position + new Vector3(0, 1, 0), c.Position + new Vector3(0, c.Down ? 2 : 15, 0), 2) is { } at && at < t) return true;
+        return false;
     }
 
     /// <summary>Where the ray meets the drawn body of <paramref name="id"/>.</summary>
-    internal static float? MeetBody(UiPickContext context, CharacterId id)
+    internal static float? MeetBody(UiPickContext context, CharacterId id) => s_drawn.TryGetValue(id, out var drawn) ? drawn.Meets(context.Origin, context.Direction)?.T : null;
+
+    /// <summary>Whether the game meets him where he is drawn, as the mod does (<see cref="PatchBody"/>); else its boxes round his bones reach far out before him.</summary>
+    internal static bool Exact { get; private set; }
+
+    /// <summary>
+    /// For the mouse the game puts a box round all the skin of each bone, which for a body of this size covers the people before him and the sand beside him.
+    /// With this it meets him where he is drawn.
+    /// </summary>
+    public static void PatchBody(Harmony harmony)
     {
-        float? best = null;
-        if (s_drawn.TryGetValue(id, out var drawn))
-            foreach (var (from, to, radius, _) in drawn.Shapes)
-                if (Shape.Enter(context.Origin, context.Direction, from, to, radius) is { } t && !(t >= best)) best = t;
-        return best;
+        var type = AccessTools.TypeByName("Meitou.Game.Rendering.Characters.CharacterRenderer") ?? throw new TypeLoadException("CharacterRenderer");
+        var hit = AccessTools.Method(type, "RayHit", [typeof(long), typeof(Vector3), typeof(Vector3)]);
+        if (hit?.ReturnType != typeof(float?)) throw new MissingMethodException("CharacterRenderer.RayHit");
+        harmony.Patch(hit, prefix: new HarmonyMethod(typeof(PointSystem), nameof(RayHit)));
+        Exact = true;
     }
+
+    static bool RayHit(long key, Vector3 origin, Vector3 direction, ref float? __result)
+    {
+        foreach (var drawn in s_drawn.Values)
+            if (drawn.Key == key)
+            {
+                __result = drawn.Meets(origin, direction)?.T ?? float.PositiveInfinity;
+                return false;
+            }
+        return true;
+    }
+
+    /// <summary>In world units: how much nearer than the game's own body a part counts.</summary>
+    const float Before = 3;
 
     public static UiWorldObject? Pick(UiPickContext context)
     {
@@ -110,10 +168,10 @@ public sealed class PointSystem : IPoseModifier
             return null;
         }
         if (LifeSystem.Hills.Contains(met.Titan.Id)) met.Part = -1;   // the hill is one thing
-        s_picked = (met.Titan.Id, met.Part, context.Pixel);
+        s_picked = Covered(context, met.T) ? null : (met.Titan.Id, met.Part, context.Pixel);
         // The name is the menu's title, which has room for about 30 letters; the menu's first row names the part.
-        // Met first already (Meet), so it goes before the game's own pick of the body, which can count as 0 away.
-        return new UiWorldObject($"{met.Titan.Id.Slot}:{met.Titan.Id.Generation}:{met.Part}", met.Part < 0 ? LifeSystem.HillName : RulesSystem.Shown.Contains(met.Titan.Id) ? $"{Titans.Name}, too heavy to block" : $"{met.Titan.Name}: {FallSystem.Label(met.Titan.Id, met.Part)}", met.Titan.Position, -1)
+        // Nearer than it is by a little, so that it goes before the game's own pick of the same body, but not before somebody or something that lies in front of it.
+        return new UiWorldObject($"{met.Titan.Id.Slot}:{met.Titan.Id.Generation}:{met.Part}", met.Part < 0 ? LifeSystem.HillName : RulesSystem.Shown.Contains(met.Titan.Id) ? $"{Titans.Name}, too heavy to block" : $"{met.Titan.Name}: {FallSystem.Label(met.Titan.Id, met.Part)}", met.Titan.Position, Exact ? MathF.Max(0.01f, met.T - Before) : -1)
         {
             Quick = () => context.Enqueue(new TitanCommand(TitanDo.Attack, context.Selected, met.Titan.Id, met.Part) { Tick = context.Tick }),
         };

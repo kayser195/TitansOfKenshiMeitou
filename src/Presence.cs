@@ -33,8 +33,10 @@ public sealed class Presence : ICameraModifier
 
     static readonly string[] s_feet = ["Bip01 L Finger0", "Bip01 R Finger0", "Bip01 L Toe0", "Bip01 R Toe0"];
 
-    /// <summary>The attacks a growl warns of: all that can be avoided but the rampage and the charge, which have the roar and the scraping foot.</summary>
-    static readonly HashSet<string> s_warned = ["tok_stomp_l", "tok_stomp_r", "tok_hind_l", "tok_hind_r", "tok_sweep", "tok_slam", "tok_down_sweep", "tok_down_thrash", "tok_lunge", "tok_grab_l", "tok_grab_r", "tok_jump"];
+    static readonly string[] s_charges = ["tok_charge_1", "tok_charge_2", "tok_charge_3", "tok_charge_4"];
+
+    /// <summary>The attacks a growl warns of: all that can be avoided but the rampage, which has the roar.</summary>
+    static readonly HashSet<string> s_warned = ["tok_stomp_l", "tok_stomp_r", "tok_hind_l", "tok_hind_r", "tok_sweep", "tok_slam", "tok_down_sweep", "tok_down_thrash", "tok_lunge", "tok_grab_l", "tok_grab_r", "tok_jump", .. s_charges];
 
     /// <summary>When he roars in a clip, in ticks.</summary>
     static readonly Dictionary<string, int> s_roars = new() { ["tok_wake"] = 60, ["tok_rage"] = 0, ["tok_rampage"] = 0 };
@@ -144,11 +146,13 @@ public sealed class Presence : ICameraModifier
             }
             if (began && s_warned.Contains(clip))
             {
-                // His roar goes on over an attack that begins under it.
-                if (Environment.TickCount64 >= beast.Roars)
+                // His roar goes on over an attack that begins under it, but for a charge: that is always announced.
+                bool roars = Environment.TickCount64 < beast.Roars, charge = s_charges.Contains(clip);
+                if (!roars || charge)
                 {
                     int n = Other(3, beast.LastGrowl);
-                    Voice($"growl-{n + 1}.wav", Growl, 0.1f);
+                    Voice($"growl-{n + 1}.wav", Growl, roars ? 0.4f : 0.1f);
+                    beast.Roars = 0;
                     (beast.LastGrowl, beast.Growls) = (n, clip);
                 }
             }

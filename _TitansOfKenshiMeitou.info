@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ModData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <id>0</id>
+  <id>3866161008</id>
   <mod>TitansOfKenshiMeitou</mod>
   <title>Titans of Kenshi Meitou</title>
   <tags>
@@ -8,5 +8,5 @@
     <string>Gameplay</string>
   </tags>
   <visibility>0</visibility>
-  <lastUpdate xsi:nil="true" />
+  <lastUpdate>2026-12-29T17:31:12.8709502-07:00</lastUpdate>
 </ModData>

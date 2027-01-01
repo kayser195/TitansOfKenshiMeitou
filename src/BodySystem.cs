@@ -260,6 +260,8 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         public bool Held;
         /// <summary>Since when the fight goes on; the end of the last charge, and when it looks for the next; whether that one may come at once.</summary>
         public long Began, Charged = -100000, Look;
+        /// <summary>When somebody last struck it by hand.</summary>
+        public long Melee = -100000;
         public bool Again, Repeats;
         /// <summary>The grab: when the last began, when it last turned for one, whom it held last, the place it bites at, and whether nobody was there.</summary>
         public long Grabbed = -100000, Aimed = -100000;
@@ -305,10 +307,13 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         {
             Rest(tick, yaw);
             (Last, Before, Warm, Again, Repeats, Began, Fought) = (-1, -1, false, false, false, 0, tick - 100000);
-            Slammed = Jumped = SlamEnded = Raged = Charged = Lunged = Grabbed = Aimed = tick - 100000;
+            Slammed = Jumped = SlamEnded = Raged = Charged = Lunged = Grabbed = Aimed = Melee = tick - 100000;
             Prey = default;
             Angry = FallSystem.Titan.Never;
         }
+
+        /// <summary>Whether all who fight it only shoot: nobody has struck it by hand for a while.</summary>
+        public bool OnlyShot(long tick) => tick - Math.Max(Melee, Began) >= Balance.BowsAfter;
 
         /// <summary>What it remembers of the fight; the attack under way is not among it.</summary>
         public void Write(BinaryWriter writer, long now)
@@ -940,9 +945,9 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
 
     /// <summary>
     /// In ticks: when in a fight the first may come, the time between two, in the first stage and the second; how long after a shot its shooter still draws one;
-    /// how long it looks no further when the way is blocked; the rest after one.
+    /// the rest after one.
     /// </summary>
-    const int FirstCharge = Balance.FirstCharge, ChargeEvery = Balance.ChargeEvery, AngryEvery = Balance.AngryChargeEvery, ShotLasts = 300, LookAgain = 300, ChargeRest = Balance.ChargeRest;
+    const int FirstCharge = Balance.FirstCharge, ChargeEvery = Balance.ChargeEvery, AngryEvery = Balance.AngryChargeEvery, ShotLasts = 300, ChargeRest = Balance.ChargeRest;
 
     /// <summary>In world units: how far off a shooter is out of its other attacks' reach, and what the leviathan keeps from a wall or an edge.</summary>
     const float ChargeFrom = 200, Keep = 20;
@@ -963,7 +968,9 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
     /// </summary>
     bool Charge(World world, int s, CharacterCold cold, Body body, List<Foe> foes, long tick, float size, int stage)
     {
-        if (tick - body.Began < FirstCharge || tick - body.Grabbed < Attacks[GrabLeft].Ticks + Balance.GrabApart || tick < body.Look || !body.Again && tick - body.Charged < (stage >= 2 ? AngryEvery : ChargeEvery)) return false;
+        bool bows = body.OnlyShot(tick);
+        if (tick - body.Began < (bows ? Balance.BowsFirstCharge : FirstCharge) || tick - body.Grabbed < Attacks[GrabLeft].Ticks + Balance.GrabApart || tick < body.Look) return false;
+        if (!body.Again && tick - body.Charged < (bows ? Balance.BowsChargeEvery : stage >= 2 ? AngryEvery : ChargeEvery)) return false;
         var hot = world.Characters.Next[s];
         var far = foes.Where(f => f.Distance > ChargeFrom && body.Shot.TryGetValue(f.Slot, out long shot) && tick - shot <= ShotLasts).ToArray();
         if (far.Length == 0) return false;
@@ -991,7 +998,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         if (best is null) Patches.Detail($"leviathan {body.Id.Slot} does not charge: {why}");
         if (best is not { } lane)
         {
-            body.Look = tick + LookAgain;
+            body.Look = tick + (bows ? Balance.BowsLookAgain : Balance.LookAgain);
             return false;
         }
 
@@ -1131,8 +1138,8 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
         (body.Doing, body.Charged, body.Acted) = (Doing.Standing, tick, tick);
         body.Ready = body.TurnReady = tick + ChargeRest;
         if (early) body.Cut++;
-        // In the second stage every other charge is followed by one more.
-        body.Again = stage >= 2 && !body.Repeats && (body.Charges & 1) == 0;
+        // In the second stage every other charge is followed by one more, unless they come often anyway.
+        body.Again = stage >= 2 && !body.OnlyShot(tick) && !body.Repeats && (body.Charges & 1) == 0;
     }
 
     #endregion
@@ -1204,7 +1211,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
     {
         float ahead = goal.Local.Y - Front * size, off = MathF.Atan2(goal.Local.X, goal.Local.Y);
         var from = hot.Position;
-        if (tick - body.Lunged >= Balance.LungeEvery && ahead > LungeLeast && ahead < PullWay(Lunge, Attacks[Lunge].Ticks, size) && MathF.Abs(goal.Local.X) < Lane * size && Clear(Lunge)) return Lunge;
+        if (tick - body.Lunged >= (body.OnlyShot(tick) ? Balance.BowsLungeEvery : Balance.LungeEvery) && ahead > LungeLeast && ahead < PullWay(Lunge, Attacks[Lunge].Ticks, size) && MathF.Abs(goal.Local.X) < Lane * size && Clear(Lunge)) return Lunge;
         // Far off to its side or behind it: nearly on the spot it turns twice as far as in any pull.
         if (MathF.Abs(off) > WideFrom && goal.Distance > WideLeast && (off > 0 ? WideLeft : WideRight) is var wide && Clear(wide)) return wide;
         // The first step of the shortest way that brings its head to them; from somebody close beside it it must get away first, or it would go round him for ever;
@@ -1360,7 +1367,9 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
     /// <summary>What its own blows do; the game would take it from its bite.</summary>
     public void HitLanding(World world, ref PendingHit hit)
     {
-        if (hit.Source == CombatHitSource.Projectile && _bodies.TryGetValue(hit.Victim.Slot, out var shot) && shot.Id == hit.Victim) shot.Shot[hit.Attacker.Slot] = world.Tick;
+        if (_bodies.TryGetValue(hit.Victim.Slot, out var struck) && struck.Id == hit.Victim)
+            if (hit.Source == CombatHitSource.Projectile) struck.Shot[hit.Attacker.Slot] = world.Tick;
+            else struck.Melee = world.Tick;
         if (hit.Source != CombatHitSource.Execution || !_bodies.TryGetValue(hit.Attacker.Slot, out var body) || body.Id != hit.Attacker) return;
         var (blunt, cut) = body.Doing == Doing.Charging ? Balance.Charge : body.Doing == Doing.Attacking ? (Attacks[body.What].Blunt, Attacks[body.What].Cut) : (0, 0);
         if (body.What == Thrash && world.Tick - body.Start >= ThrashAgain) (blunt, cut) = (blunt / 2, cut / 2);
@@ -1443,6 +1452,7 @@ public sealed class BodySystem(CombatSystem combat, LifeSystem lives, RulesSyste
             hasher.Add(b.Run);
             hasher.Add(b.Way);
             hasher.Add(b.Charged);
+            hasher.Add(b.Melee);
             hasher.Add(b.Jumped);
             hasher.Add(b.Raged);
             hasher.Add(b.Angry);

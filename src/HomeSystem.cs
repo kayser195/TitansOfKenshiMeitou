@@ -25,19 +25,13 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
 
     public const string Well = "TitansOfKenshiMeitou:well", Remains = "TitansOfKenshiMeitou:remains";
 
-    /// <summary>What a kill leaves, and what the well takes for the next one.</summary>
-    public const int Pearls = 20, Polearms = 5, Swords = 5, Price = 50;
+    /// <summary>How many pearls the well takes for the next one.</summary>
+    public const int Price = 50;
 
-    const string Mod = "TitansOfKenshiMeitou", Mine = "home", Pearl = "42338-changes_otto.mod";
+    const string Mod = "TitansOfKenshiMeitou", Mine = "home", Pearl = Loot.Pearl;
 
     /// <summary>In world units: how far off everybody of the player's must be for it to come back, and for the first one in a running game.</summary>
     const float Area = 2500, First = 250;
-
-    /// <summary>The kinds one of which is a Meitou in every kill, and those of the Edge weapons.</summary>
-    public static readonly string[] Poles = ["52301-rebirth.mod", "52307-rebirth.mod", "52308-rebirth.mod", "52309-rebirth.mod", "52302-rebirth.mod"];
-    static readonly string[] s_swords = ["476-gamedata.base", "923-gamedata.base", "922-gamedata.base", "903-gamedata.base", "52287-rebirth.mod", "52304-rebirth.mod", "52305-rebirth.mod", "52306-rebirth.mod"];
-    const string Meitou = "52293-rebirth.mod";
-    static readonly (string Grade, float Share)[] s_edges = [("1068-gamedata.base", 0.5f), ("1071-gamedata.base", 0.3f), ("1069-gamedata.base", 0.2f)];
 
     /// <summary>From the shrine's middle: where three pearls lie on its floor.</summary>
     static readonly Vector3[] s_floor = [new(-19, 2, -10), new(20, 2, -19), new(17, 2, 17)];
@@ -64,7 +58,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
     int _count;
     ulong _roll;
     readonly Inventory _well = new(18, 9) { StackBonusMinimum = 5 };
-    Inventory _remains = Heap();
+    Inventory _remains = Loot.Heap();
     /// <summary>Where it died.</summary>
     Vector3 _at;
     float _yaw;
@@ -72,8 +66,6 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
     int _missing;
     long _clear;
     Fixture? _wellFixture, _remainsFixture;
-
-    static Inventory Heap() => new(20, 20) { StackBonusMinimum = 5 };
 
     public HomeSystem(PopulationSystem population, PopulationData data, LifeSystem lives, Action<string> log)
     {
@@ -217,7 +209,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
         var hot = world.Characters.Next[slot];
         (_state, _body, _at, _yaw) = (State.Dead, id, OnGround(world, hot.Position), hot.Yaw);
         cold.Inventory?.Items.Clear();
-        _remains = Loot(_data, _roll, _log);
+        _remains = Loot.Lay(_data, _roll, _log);
         (_remainsFixture, _clear) = (null, 0);
         _log($"home: leviathan {_count} died at {_at}, tick {world.Tick}, loot {Say(_remains)}");
         Show(world);
@@ -225,43 +217,10 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
 
     static Vector3 OnGround(World world, Vector3 at) => at with { Y = world.Walkability.GroundHeight(at.X, at.Z, at.Y) };
 
-    static float Chance(ulong roll, int n) => Rng.Float(Rng.Mix(roll + 0x9E3779B97F4A7C15UL * (ulong)(n + 1)));
-
-    static T Pick<T>(T[] from, float chance) => from[Math.Min((int)(chance * from.Length), from.Length - 1)];
-
-    /// <summary>The kind of the Meitou that <paramref name="roll"/> gives.</summary>
-    public static string MeitouOf(ulong roll) => Pick(Poles, Chance(roll, 0));
-
-    static Inventory Loot(PopulationData data, ulong roll, Action<string> log)
-    {
-        var heap = Heap();
-        int n = 1;
-        Weapon(MeitouOf(roll), Meitou);
-        for (int i = 0; i < Polearms; i++) Weapon(Pick(Poles, Chance(roll, n++)), Edge());
-        for (int i = 0; i < Swords; i++) Weapon(Pick(s_swords, Chance(roll, n++)), Edge());
-        for (int i = 0; i < Pearls; i++)
-            if (data.Items.Create(Pearl) is not { } pearl || !heap.AddTo("main", pearl)) log("home: a pearl is missing in the loot");
-        return heap;
-
-        string Edge()
-        {
-            float chance = Chance(roll, n++);
-            foreach (var (grade, share) in s_edges)
-                if ((chance -= share) < 0) return grade;
-            return s_edges[^1].Grade;
-        }
-
-        void Weapon(string kind, string model)
-        {
-            if (data.Items.Create(kind) is not { } item || !WeaponGrades.TryResolve(data.Db, model, out var grade) || !WeaponGrades.Apply(item, grade) || !heap.AddTo("main", item))
-                log($"home: a weapon is missing in the loot ({kind}, {model})");
-        }
-    }
-
     static int Count(Inventory of) => of.Items.Where(i => i.Record == Pearl).Sum(i => i.Quantity);
 
     static string Say(Inventory of) => $"{Count(of)} pearls, " + string.Join(", ", of.Items.Where(i => i.Type == FcsRecordType.Weapon).GroupBy(i => i.MaterialId).Select(g => $"{g.Count()} of {g.Key.Split('-')[0]}"))
-        + (of.Items.FirstOrDefault(i => i.MaterialId == Meitou) is { } m ? $", Meitou {m.Record}" : "");
+        + (of.Items.FirstOrDefault(i => i.MaterialId == Loot.Meitou) is { } m ? $", Meitou {m.Record}" : "");
 
     /// <summary>The body goes as any body does; its squad would bring it back into the world, so it goes too once nobody is there to see it.</summary>
     void Leave(World world)
@@ -330,7 +289,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
         PopulationSystem.HoldPlatoon(world, id, Mod, true);
         (_state, _first, _key, _body, _clear) = (State.Alive, false, 0, CharacterId.None, 0);
         _roll = Rng.Mix(world.Seed ^ (ulong)BitConverter.DoubleToInt64Bits(world.GameHours) ^ (ulong)world.Tick << 20 ^ (ulong)++_count);
-        _remains = Heap();
+        _remains = Loot.Heap();
         _remainsFixture = null;
         _log($"home: leviathan {_count} lies at its place (squad {id}), tick {world.Tick}");
         Show(world);
@@ -485,7 +444,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
             met = Shape.Enter(context.Origin, context.Direction, new(a.X, v.At.Y, a.Y), new(b.X, v.At.Y, b.Y), 45 * Titans.Size);
         }
         else if (!v.Body.IsNone) met = PointSystem.MeetBody(context, v.Body);
-        return met is { } d && !context.Obscured(d) ? new UiWorldObject("remains", Titans.RemainsName, v.At, v.Heap ? d : -1) { Quick = () => ui.OpenContainer(Remains) } : null;
+        return met is { } d && !context.Obscured(d) ? new UiWorldObject("remains", Titans.RemainsName, v.At, v.Heap || PointSystem.Exact ? MathF.Max(0.01f, d - 3) : -1) { Quick = () => ui.OpenContainer(Remains) } : null;
     }
 
     public static IReadOnlyList<UiMenuVerb> Rows(UiMenuTargetContext menu, ModInterface ui) =>
@@ -518,6 +477,9 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
         w.Write(_yaw);
         w.Write(ContainerSave.Write(_well) ?? "");
         w.Write(ContainerSave.Write(_remains) ?? "");
+        // Added in 1.1, after all that 1.0 reads.
+        w.Write(_remains.Width);
+        w.Write(_remains.Height);
     }
 
     public void Read(Stream stream)
@@ -546,7 +508,9 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
             _at = new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             _yaw = r.ReadSingle();
             if (r.ReadString() is { Length: > 0 } well) ContainerSave.Read(well, _well, _data.Items, _data.FactionIndex);
-            if (r.ReadString() is { Length: > 0 } remains) ContainerSave.Read(remains, _remains, _data.Items, _data.FactionIndex);
+            string remains = r.ReadString();
+            _remains = r.BaseStream.Length - r.BaseStream.Position >= 8 ? Loot.Heap(Math.Clamp(r.ReadInt32(), 20, 60), Math.Clamp(r.ReadInt32(), 20, 120)) : Loot.Heap();
+            if (remains.Length > 0) ContainerSave.Read(remains, _remains, _data.Items, _data.FactionIndex);
             _log($"home: {Of()}, tick {world.Tick}");
             return true;
         }
@@ -562,7 +526,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
 
     #region For other mods
 
-    string Of() => $"leviathan {_count} {_state}, key {_key}, floor {(_floorLaid ? "laid" : "not laid")}, Meitou {MeitouOf(_roll)}, well {Count(_well)}, remains {Say(_remains)} at {_at}";
+    string Of() => $"leviathan {_count} {_state}, key {_key}, floor {(_floorLaid ? "laid" : "not laid")}, Meitou {Loot.MeitouOf(_roll)}, well {Count(_well)}, remains {Say(_remains)} at {_at}";
 
     public static string Of(World world) => s_worlds.TryGetValue(world, out var s)
         ? $"{s.Of()}, body {s._body}, squads {string.Join(' ', world.Platoons.All.Where(p => p.TemplateId == Titans.SquadC).Select(p => $"{p.Id}:{p.State}:{p.Position.X:0},{p.Position.Y:0}{(p.Dead ? ":dead" : "")}"))}, living {Living(world)}, floor pearls {world.GroundItems.All.Count(g => g.Slot?.StartsWith(Mod) == true)}" : "none";
@@ -570,7 +534,7 @@ public sealed class HomeSystem : IWorldReady, IModSaveData, IStateHashed, IConta
     static int Living(World world) => Enumerable.Range(0, world.Characters.HighWater).Count(s => world.Characters.Next[s].Alive && world.Characters.Cold(s) is { RecordId: Titans.C, IsPlayer: false, Medical.Dead: false });
 
     /// <summary>The number of a kill's roll as the mod makes it, for counting the luck.</summary>
-    public static string Rolls(ulong seed, int many) => string.Join(' ', Enumerable.Range(1, many).Select(n => MeitouOf(Rng.Mix(seed ^ (ulong)(n * 7919) << 20 ^ (ulong)n))).GroupBy(k => k).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Count() * 100.0 / many:0.0}%"));
+    public static string Rolls(ulong seed, int many) => string.Join(' ', Enumerable.Range(1, many).Select(n => Loot.MeitouOf(Rng.Mix(seed ^ (ulong)(n * 7919) << 20 ^ (ulong)n))).GroupBy(k => k).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Count() * 100.0 / many:0.0}%"));
 
     #endregion
 

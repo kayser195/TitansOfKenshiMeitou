@@ -54,8 +54,18 @@ public static class Balance
     /// <summary>What its blood is multiplied by.</summary>
     public const float Blood = 2;
 
+    /// <summary>How long it looks no further for a way to charge when none is free.</summary>
+    public const int LookAgain = 300;
+
     /// <summary>The time between two slams; the first charge of a fight at the earliest, and between two charges, at first and after two broken legs.</summary>
     public const int SlamEvery = 1200, FirstCharge = 600, ChargeEvery = 1200, AngryChargeEvery = 600;
+
+    /// <summary>
+    /// Against people who only shoot, as long as nobody has struck it by hand for <see cref="BowsAfter"/>: the first charge at the earliest, the time from the
+    /// end of one until it turns to the next (with the turn and the charge itself 12 to 15 seconds from start to start), how long it looks no further when the way is blocked, and the time
+    /// between two lunges on the ground.
+    /// </summary>
+    public const int BowsAfter = 450, BowsFirstCharge = 450, BowsChargeEvery = 30, BowsLookAgain = 90, BowsLungeEvery = 360;
 
     /// <summary>The jump: how many people must be round it, when in a fight the first may come, and the time between two, at first and after two broken legs.</summary>
     public const int JumpCrowd = 8, FirstJump = 900, JumpEvery = 1800, AngryJumpEvery = 1200;

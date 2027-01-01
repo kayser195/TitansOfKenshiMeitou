@@ -5,9 +5,9 @@ title: ""
 labels: bug
 ---
 
-**Mod version:** <!-- e.g. 1.0.0 (meitou.json, or the Workshop page) -->
+**Mod version:** <!-- e.g. 1.1.0 (meitou.json, or the Workshop page) -->
 
-**MeitouClient version:** <!-- e.g. 0.57.0 -->
+**MeitouClient version:** <!-- e.g. 0.61.0 -->
 
 **What happened, and what you expected:**
 

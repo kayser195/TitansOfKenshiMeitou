@@ -67,6 +67,9 @@ public static class Titans
         // Without the mod's own rule for who may strike, five fighters at a time, whatever the player's setting.
         if (!StandSystem.OwnTurns) race.Ints["extra attack slots"] = 4;
         FrontLegs(context, race);
+        // The same hide, sharper: at its size the game's picture is soft up close.
+        race.Filenames["body texture male"] = race.Filenames["body texture female"] = "tok_leviathan_d.dds";
+        race.Filenames["nm male"] = race.Filenames["nm female"] = "tok_leviathan_n.dds";
         // The clips of its attacks and turning steps are in a skeleton file of this mod's own, linked to this race only.
         var file = context.Add(ClipFile, FcsRecordType.AnimationFile, "Titan clips");
         file.Filenames["male animation"] = file.Filenames["female animation"] = "tok_leviathan_clips.skeleton";
