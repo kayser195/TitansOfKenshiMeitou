@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Meitou.Content;
@@ -34,8 +35,12 @@ public static class Loot
     public static string[] Poles { get; private set; } = s_plainPoles;
     public static string[] Blades { get; private set; } = s_plainSwords;
 
-    /// <summary>A line of another mod's file: the chance in percent, and where its luck comes from.</summary>
-    sealed record Extra(string Mod, string Item, float Chance, int Amount, ulong Luck);
+    /// <summary>One thing a line can give: its id, how often it comes against the others of its pick, the weapon grade it comes in (none: an Edge grade by
+    /// luck), and the quality of armour, crossbows and robot limbs (80 where the file says none, nothing for the rest).</summary>
+    internal sealed record Thing(string Item, float Weight, WeaponGradeInfo? Grade, float Quality);
+
+    /// <summary>A line of another mod's file: the chance in percent, and where its luck comes from. Of <see cref="Things"/> one comes, chosen by weight.</summary>
+    internal sealed record Extra(string Mod, Thing[] Things, float Chance, int Amount, ulong Luck);
 
     static Extra[] s_extras = [];
 
@@ -44,23 +49,25 @@ public static class Loot
     /// <summary>Finds the weapons and the other mods' files. <paramref name="dataDirectory"/>: the game's own, null where there is none.</summary>
     public static void Prepare(GameDatabase data, string? dataDirectory, Action<string> log)
     {
+        var excluded = new Dictionary<string, string[]>();
+        try
+        {
+            s_extras = dataDirectory is null ? [] : Files(data, dataDirectory, excluded, log);
+        }
+        catch (Exception e)
+        {
+            log($"loot: the other mods' folders cannot be looked through ({e.Message}): nothing is added");
+        }
         try
         {
             var sold = Sold(data);
             (Poles, Blades) = (Class(data, sold, s_poleClasses, s_plainPoles), Class(data, sold, s_swordClasses, s_plainSwords));
+            Exclude(excluded, log);
             log($"loot: {Poles.Length} polearms and {Blades.Length} swords to choose from");
         }
         catch (Exception e)
         {
             log($"loot: the weapons cannot be looked through ({e.Message}): only those of the plain game");
-        }
-        try
-        {
-            s_extras = dataDirectory is null ? [] : Files(data, dataDirectory, log);
-        }
-        catch (Exception e)
-        {
-            log($"loot: the other mods' folders cannot be looked through ({e.Message}): nothing is added");
         }
     }
 
@@ -81,7 +88,31 @@ public static class Loot
         return all.Length > 0 ? all : plain;
     }
 
-    static Extra[] Files(GameDatabase data, string dataDirectory, Action<string> log)
+    /// <summary>Takes the weapons the other mods' files keep for themselves (<c>"exclude"</c>) out of the titan's own, by mod.</summary>
+    static void Exclude(Dictionary<string, string[]> excluded, Action<string> log)
+    {
+        if (excluded.Count == 0) return;
+        var all = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (mod, weapons) in excluded)
+        {
+            log($"loot: {mod} keeps {weapons.Count(w => Poles.Contains(w) || Blades.Contains(w))} weapons out of the titan's own");
+            all.UnionWith(weapons);
+        }
+        (Poles, Blades) = (Without(Poles, all, s_plainPoles), Without(Blades, all, s_plainSwords));
+    }
+
+    /// <summary>
+    /// <paramref name="from"/> without <paramref name="excluded"/>. Where nothing would be left, the plain game's weapons without them, and where that too would be
+    /// empty, the plain game's: the titan always has something to give.
+    /// </summary>
+    internal static string[] Without(string[] from, IReadOnlySet<string> excluded, string[] plain)
+    {
+        foreach (var list in new[] { from, plain })
+            if (list.Where(w => !excluded.Contains(w)).ToArray() is { Length: > 0 } left) return left;
+        return plain;
+    }
+
+    static Extra[] Files(GameDatabase data, string dataDirectory, Dictionary<string, string[]> excluded, Action<string> log)
     {
         var install = GameInstall.Open(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(dataDirectory))!);
         var mods = new Dictionary<string, ModInfo>(StringComparer.OrdinalIgnoreCase);
@@ -90,16 +121,18 @@ public static class Loot
         foreach (string name in ModList.ReadEnabled(install))
         {
             if (!mods.TryGetValue(name, out var mod) || Path.Combine(mod.Folder, FileName) is var file && !File.Exists(file)) continue;
-            int before = all.Count;
             try
             {
-                Read(mod.Name, File.ReadAllText(Path.Combine(mod.Folder, FileName)), data, all, log);
+                var (lines, exclude) = Read(mod.Name, File.ReadAllText(file), data, log);
+                all.AddRange(lines);
+                if (exclude.Length > 0) excluded[mod.Name] = exclude;
+                log($"loot: {mod.Name} adds {lines.Length}");
             }
             catch (Exception e)
             {
                 log($"loot: {mod.Name}: {FileName} cannot be read ({e.Message})");
+                log($"loot: {mod.Name} adds 0");
             }
-            log($"loot: {mod.Name} adds {all.Count - before}");
         }
         return [.. all];
     }
@@ -107,10 +140,27 @@ public static class Loot
     /// <summary>More of one thing than this a line cannot give.</summary>
     const int Most = 100;
 
-    static void Read(string mod, string text, GameDatabase data, List<Extra> into, Action<string> log)
+    /// <summary>Whether a line's <c>"boss"</c> means the leviathan: its name, or <c>"*"</c> for every titan.</summary>
+    internal static bool ForBoss(string? boss) => boss == "*" || Boss.Equals(boss, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What one mod's file adds, and the weapons it keeps out of the titan's own. A line or a weapon with a mistake is left out with a line in the log; a file
+    /// that is no JSON, or has neither <c>"loot"</c> nor <c>"exclude"</c>, throws.
+    /// </summary>
+    internal static (Extra[] Lines, string[] Exclude) Read(string mod, string text, GameDatabase data, Action<string> log)
     {
         using var file = JsonDocument.Parse(text, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        if (file.RootElement.ValueKind != JsonValueKind.Object || !file.RootElement.TryGetProperty("loot", out var lines) || lines.ValueKind != JsonValueKind.Array) throw new JsonException("it has no list \"loot\"");
+        var root = file.RootElement;
+        JsonElement lines = default, exclude = default;
+        bool hasLoot = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("loot", out lines);
+        bool hasExclude = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("exclude", out exclude);
+        if (!hasLoot && !hasExclude || hasLoot && lines.ValueKind != JsonValueKind.Array) throw new JsonException("it has no list \"loot\"");
+        return (hasLoot ? Lines(mod, lines, data, log) : [], hasExclude ? Excluded(mod, exclude, data, log) : []);
+    }
+
+    static Extra[] Lines(string mod, JsonElement lines, GameDatabase data, Action<string> log)
+    {
+        var into = new List<Extra>();
         var same = new Dictionary<string, int>();
         int n = 0;
         foreach (var line in lines.EnumerateArray())
@@ -121,34 +171,113 @@ public static class Loot
                 log($"loot: {mod}: entry {n} is left out: {wrong}");
                 continue;
             }
-            // Its luck hangs on what it says, not on where it stands: an entry before it changes nothing for it.
-            string says = $"{mod}|{found.Item}|{found.Chance}|{found.Amount}";
+            // Its luck hangs on what it says, not on where it stands: an entry before it changes nothing for it. A pick says all it can give, with weights.
+            string what = line.TryGetProperty("pick", out _) ? "pick:" + string.Join(",", found.Things.Select(t => $"{t.Item}*{t.Weight.ToString(CultureInfo.InvariantCulture)}")) : found.Things[0].Item;
+            string says = $"{mod}|{what}|{found.Chance}|{found.Amount}";
             int again = same[says] = same.GetValueOrDefault(says) + 1;
             ulong luck = 14695981039346656037;
             foreach (byte b in Encoding.UTF8.GetBytes($"{says}|{again}")) luck = (luck ^ b) * 1099511628211;
-            into.Add(new(mod, found.Item, found.Chance, found.Amount, luck));
+            into.Add(new(mod, found.Things, found.Chance, found.Amount, luck));
         }
+        return [.. into];
 
-        string? Wrong(JsonElement line, out (string Item, float Chance, int Amount) found)
+        string? Wrong(JsonElement line, out (Thing[] Things, float Chance, int Amount) found)
         {
-            found = ("", 100, 1);
+            found = ([], 100, 1);
             if (line.ValueKind != JsonValueKind.Object) return "it is not in { }";
             string? boss = Text(line, "boss");
-            if (!Boss.Equals(boss, StringComparison.OrdinalIgnoreCase)) return boss is null ? "it names no boss" : $"there is no boss \"{boss}\"";
-            if (Text(line, "item") is not { Length: > 0 } item) return "it names no item";
-            if (data.Find(item) is not { } record) return $"no item has the id \"{item}\"";
-            if (record.Type is not (FcsRecordType.Item or FcsRecordType.Weapon or FcsRecordType.Armour or FcsRecordType.Crossbow or FcsRecordType.Container or FcsRecordType.LimbReplacement or FcsRecordType.MapItem or FcsRecordType.Research))
-                return $"\"{item}\" ({record.Name}) is no item";
+            if (!ForBoss(boss)) return boss is null ? "it names no boss" : $"there is no boss \"{boss}\"";
             float chance = 100;
             int amount = 1;
             if (line.TryGetProperty("chance", out var c) && (c.ValueKind != JsonValueKind.Number || !c.TryGetSingle(out chance) || !(chance > 0 && chance <= 100))) return "the chance must be a number above 0 and up to 100";
             if (line.TryGetProperty("amount", out var a) && (a.ValueKind != JsonValueKind.Number || !a.TryGetInt32(out amount) || amount is < 1 or > Most)) return $"the amount must be a whole number from 1 to {Most}";
-            found = (item, chance, amount);
+            Thing[] things;
+            if (line.TryGetProperty("pick", out var pick))
+            {
+                if (line.TryGetProperty("item", out _)) return "it has both \"item\" and \"pick\"";
+                if (pick.ValueKind != JsonValueKind.Array || pick.GetArrayLength() == 0) return "\"pick\" must be a list of { } with an item each";
+                var kept = new List<Thing>();
+                int k = 0;
+                foreach (var entry in pick.EnumerateArray())
+                {
+                    k++;
+                    if (Bad(entry, true, out var thing) is { } bad) log($"loot: {mod}: entry {n}, pick {k} is left out: {bad}");
+                    else kept.Add(thing);
+                }
+                if (kept.Count == 0) return "nothing in its pick can be given";
+                things = [.. kept];
+            }
+            else if (Bad(line, false, out var thing) is { } bad) return bad;
+            else things = [thing];
+            found = (things, chance, amount);
             return null;
         }
 
-        static string? Text(JsonElement line, string name) => line.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        // An item with what the file says of it: its grade and maker if it is a weapon, its quality if it is armour, a crossbow or a robot limb, and in a pick its weight.
+        string? Bad(JsonElement entry, bool weighted, out Thing thing)
+        {
+            thing = new("", 1, null, 0);
+            if (entry.ValueKind != JsonValueKind.Object) return "it is not in { }";
+            if (Text(entry, "item") is not { Length: > 0 } item) return "it names no item";
+            if (data.Find(item) is not { } record) return $"no item has the id \"{item}\"";
+            if (record.Type is not (FcsRecordType.Item or FcsRecordType.Weapon or FcsRecordType.Armour or FcsRecordType.Crossbow or FcsRecordType.Container or FcsRecordType.LimbReplacement or FcsRecordType.MapItem or FcsRecordType.Research))
+                return $"\"{item}\" ({record.Name}) is no item";
+            float weight = 1;
+            if (weighted && entry.TryGetProperty("weight", out var w) && (w.ValueKind != JsonValueKind.Number || !w.TryGetSingle(out weight) || !(weight > 0 && float.IsFinite(weight)))) return "the weight must be a number above 0";
+            bool graded = record.Type is FcsRecordType.Armour or FcsRecordType.Crossbow or FcsRecordType.LimbReplacement;
+            float quality = graded ? 80 : 0;
+            if (entry.TryGetProperty("quality", out var q))
+            {
+                if (!graded) return $"\"{item}\" ({record.Name}) has no quality: only armour, crossbows and robot limbs have one";
+                if (q.ValueKind != JsonValueKind.Number || !q.TryGetSingle(out quality) || quality is < 0 or > 100) return "the quality must be a number from 0 to 100";
+            }
+            if (Grade(entry, item, record, out var grade) is { } wrong) return wrong;
+            thing = new(item, weight, grade, quality);
+            return null;
+        }
+
+        string? Grade(JsonElement entry, string item, GameRecord record, out WeaponGradeInfo? grade)
+        {
+            grade = null;
+            bool hasGrade = entry.TryGetProperty("grade", out var g), hasMaker = entry.TryGetProperty("maker", out var m);
+            if (!hasGrade && !hasMaker) return null;
+            if (record.Type != FcsRecordType.Weapon) return $"\"{item}\" ({record.Name}) is no weapon: only a weapon has a grade and a maker";
+            if (!hasGrade) return "a maker needs a grade";
+            if (g.ValueKind != JsonValueKind.String || g.GetString() is not { Length: > 0 } model) return "the grade must be a text, such as \"Edge Type 3\"";
+            if (!WeaponGrades.TryResolve(data, model, out var any)) return $"there is no weapon grade \"{model}\"";
+            if (!hasMaker)
+            {
+                grade = any;
+                return null;
+            }
+            if (m.ValueKind != JsonValueKind.String || m.GetString() is not { Length: > 0 } maker) return "the maker must be a text";
+            if (!WeaponGrades.TryResolve(data, maker, model, out var made)) return $"no maker \"{maker}\" makes \"{model}\"";
+            grade = made;
+            return null;
+        }
     }
+
+    /// <summary>A file's <c>"exclude"</c>: ids of weapons. One that is no weapon of this game is left out with a line in the log.</summary>
+    static string[] Excluded(string mod, JsonElement list, GameDatabase data, Action<string> log)
+    {
+        if (list.ValueKind != JsonValueKind.Array)
+        {
+            log($"loot: {mod}: \"exclude\" is left out: it must be a list of weapon ids");
+            return [];
+        }
+        var weapons = new List<string>();
+        int n = 0;
+        foreach (var id in list.EnumerateArray())
+        {
+            n++;
+            if (id.ValueKind != JsonValueKind.String || id.GetString() is not { Length: > 0 } weapon) log($"loot: {mod}: exclude {n} is left out: it is no text");
+            else if (data.Find(weapon)?.Type != FcsRecordType.Weapon) log($"loot: {mod}: exclude {n} is left out: no weapon has the id \"{weapon}\"");
+            else weapons.Add(weapon);
+        }
+        return [.. weapons];
+    }
+
+    static string? Text(JsonElement line, string name) => line.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     #endregion
 
@@ -168,6 +297,19 @@ public static class Loot
         return s_edges[^1].Grade;
     }
 
+    /// <summary>The one of <paramref name="things"/> that <paramref name="chance"/> gives, each as often as its weight says.</summary>
+    internal static Thing Choose(Thing[] things, float chance)
+    {
+        float at = chance * things.Sum(t => t.Weight);
+        foreach (var thing in things)
+            if ((at -= thing.Weight) < 0) return thing;
+        return things[^1];
+    }
+
+    /// <summary>The grade the file gives <paramref name="thing"/>, or else an Edge grade by <paramref name="chance"/>.</summary>
+    static WeaponGradeInfo? GradeOf(GameDatabase db, Thing thing, float chance) =>
+        thing.Grade ?? (WeaponGrades.TryResolve(db, Edge(chance), out var edge) ? edge : null);
+
     /// <summary>Everything one kill leaves.</summary>
     public static List<ItemInstance> Roll(PopulationData data, ulong roll, Action<string> log)
     {
@@ -183,13 +325,14 @@ public static class Loot
         {
             ulong luck = Rng.Mix(roll ^ extra.Luck);
             if (Chance(luck, 0) * 100 >= extra.Chance) continue;
+            var thing = Choose(extra.Things, Chance(luck, Most + 1));
             for (int i = 0; i < extra.Amount; i++)
             {
-                // What has a grade is as good as the rest: a weapon of an Edge grade, armour and the like of the second best.
-                var item = data.Items.Create(extra.Item, 1, data.Db.Find(extra.Item)?.Type is FcsRecordType.Armour or FcsRecordType.Crossbow or FcsRecordType.LimbReplacement ? 80 : 0);
-                if (item is null || item.Type == FcsRecordType.Weapon && !(WeaponGrades.TryResolve(data.Db, Edge(Chance(luck, i + 1)), out var grade) && WeaponGrades.Apply(item, grade)))
+                // What has a grade is as good as the rest: a weapon of an Edge grade, armour and the like of the second best, unless the file says otherwise.
+                var item = data.Items.Create(thing.Item, 1, thing.Quality);
+                if (item is null || item.Type == FcsRecordType.Weapon && !(GradeOf(data.Db, thing, Chance(luck, i + 1)) is { } grade && WeaponGrades.Apply(item, grade)))
                 {
-                    log($"home: {extra.Item} of {extra.Mod} cannot be made and is left out");
+                    log(i == 0 ? $"home: {thing.Item} of {extra.Mod} cannot be made and is left out" : $"home: {thing.Item} of {extra.Mod} cannot be made after {i} of {extra.Amount}: the rest is left out");
                     break;
                 }
                 all.Add(item);
