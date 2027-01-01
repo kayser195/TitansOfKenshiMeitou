@@ -144,8 +144,8 @@ public static class Loot
     internal static bool ForBoss(string? boss) => boss == "*" || Boss.Equals(boss, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// What one mod's file adds, and the weapons it keeps out of the titan's own. A line or a weapon with a mistake is left out with a line in the log; a file
-    /// that is no JSON, or has neither <c>"loot"</c> nor <c>"exclude"</c>, throws.
+    /// What one mod's file adds, and the weapons it keeps out of the titan's own. A line or a weapon with a mistake is left out with a line in the log, a wrong
+    /// grade, maker or quality alone is ignored with one; a file that is no JSON, or has neither <c>"loot"</c> nor <c>"exclude"</c>, throws.
     /// </summary>
     internal static (Extra[] Lines, string[] Exclude) Read(string mod, string text, GameDatabase data, Action<string> log)
     {
@@ -201,20 +201,20 @@ public static class Loot
                 foreach (var entry in pick.EnumerateArray())
                 {
                     k++;
-                    if (Bad(entry, true, out var thing) is { } bad) log($"loot: {mod}: entry {n}, pick {k} is left out: {bad}");
+                    if (Bad(entry, true, $"entry {n}, pick {k}", out var thing) is { } bad) log($"loot: {mod}: entry {n}, pick {k} is left out: {bad}");
                     else kept.Add(thing);
                 }
                 if (kept.Count == 0) return "nothing in its pick can be given";
                 things = [.. kept];
             }
-            else if (Bad(line, false, out var thing) is { } bad) return bad;
+            else if (Bad(line, false, $"entry {n}", out var thing) is { } bad) return bad;
             else things = [thing];
             found = (things, chance, amount);
             return null;
         }
 
         // An item with what the file says of it: its grade and maker if it is a weapon, its quality if it is armour, a crossbow or a robot limb, and in a pick its weight.
-        string? Bad(JsonElement entry, bool weighted, out Thing thing)
+        string? Bad(JsonElement entry, bool weighted, string where, out Thing thing)
         {
             thing = new("", 1, null, 0);
             if (entry.ValueKind != JsonValueKind.Object) return "it is not in { }";
@@ -228,36 +228,40 @@ public static class Loot
             float quality = graded ? 80 : 0;
             if (entry.TryGetProperty("quality", out var q))
             {
-                if (!graded) return $"\"{item}\" ({record.Name}) has no quality: only armour, crossbows and robot limbs have one";
-                if (q.ValueKind != JsonValueKind.Number || !q.TryGetSingle(out quality) || quality is < 0 or > 100) return "the quality must be a number from 0 to 100";
+                if (!graded) Ignored(where, $"\"{item}\" ({record.Name}) has no quality: only armour, crossbows and robot limbs have one");
+                else if (q.ValueKind == JsonValueKind.Number && q.TryGetSingle(out float own) && own is >= 0 and <= 100) quality = own;
+                else Ignored(where, "the quality must be a number from 0 to 100; it comes in 80");
             }
-            if (Grade(entry, item, record, out var grade) is { } wrong) return wrong;
-            thing = new(item, weight, grade, quality);
+            thing = new(item, weight, Grade(entry, item, record, where), quality);
             return null;
         }
 
-        string? Grade(JsonElement entry, string item, GameRecord record, out WeaponGradeInfo? grade)
+        // The grade the file gives a weapon, or none. What cannot be had is ignored with a line in the log: the weapon still comes, as it does without.
+        WeaponGradeInfo? Grade(JsonElement entry, string item, GameRecord record, string where)
         {
-            grade = null;
-            bool hasGrade = entry.TryGetProperty("grade", out var g), hasMaker = entry.TryGetProperty("maker", out var m);
+            bool hasGrade = entry.TryGetProperty("grade", out _), hasMaker = entry.TryGetProperty("maker", out _);
             if (!hasGrade && !hasMaker) return null;
-            if (record.Type != FcsRecordType.Weapon) return $"\"{item}\" ({record.Name}) is no weapon: only a weapon has a grade and a maker";
-            if (!hasGrade) return "a maker needs a grade";
-            if (g.ValueKind != JsonValueKind.String || g.GetString() is not { Length: > 0 } model) return "the grade must be a text, such as \"Edge Type 3\"";
-            if (!WeaponGrades.TryResolve(data, model, out var any)) return $"there is no weapon grade \"{model}\"";
-            if (!hasMaker)
+            if (record.Type != FcsRecordType.Weapon)
             {
-                grade = any;
+                Ignored(where, $"\"{item}\" ({record.Name}) is no weapon: only a weapon has a grade and a maker");
                 return null;
             }
-            if (m.ValueKind != JsonValueKind.String || m.GetString() is not { Length: > 0 } maker) return "the maker must be a text";
-            if (!WeaponGrades.TryResolve(data, maker, model, out var made)) return $"no maker \"{maker}\" makes \"{model}\"";
-            grade = made;
-            return null;
+            if (Text(entry, "grade") is not { Length: > 0 } model || !WeaponGrades.TryResolve(data, model, out var usual))
+            {
+                Ignored(where, (!hasGrade ? "a maker needs a grade" : Text(entry, "grade") is { Length: > 0 } unknown ? $"there is no weapon grade \"{unknown}\"" : "the grade must be a text, such as \"Edge Type 3\"")
+                    + "; it comes in an Edge grade by luck");
+                return null;
+            }
+            if (!hasMaker) return usual;
+            if (Text(entry, "maker") is { Length: > 0 } maker && WeaponGrades.TryResolve(data, maker, model, out var made)) return made;
+            Ignored(where, (Text(entry, "maker") is { Length: > 0 } other ? $"no maker \"{other}\" makes \"{model}\"" : "the maker must be a text") + "; the usual maker is taken");
+            return usual;
         }
+
+        void Ignored(string where, string why) => log($"loot: {mod}: {where}: {why}");
     }
 
-    /// <summary>A file's <c>"exclude"</c>: ids of weapons. One that is no weapon of this game is left out with a line in the log.</summary>
+    /// <summary>A file's <c>"exclude"</c>: ids of its mod's own weapons. Any other is left out with a line in the log.</summary>
     static string[] Excluded(string mod, JsonElement list, GameDatabase data, Action<string> log)
     {
         if (list.ValueKind != JsonValueKind.Array)
@@ -272,10 +276,14 @@ public static class Loot
             n++;
             if (id.ValueKind != JsonValueKind.String || id.GetString() is not { Length: > 0 } weapon) log($"loot: {mod}: exclude {n} is left out: it is no text");
             else if (data.Find(weapon)?.Type != FcsRecordType.Weapon) log($"loot: {mod}: exclude {n} is left out: no weapon has the id \"{weapon}\"");
+            else if (!Own(mod, weapon)) log($"loot: {mod}: exclude {n} is left out: \"{weapon}\" is not a weapon of this mod");
             else weapons.Add(weapon);
         }
         return [.. weapons];
     }
+
+    /// <summary>Whether <paramref name="mod"/> made the record: an id ends in the name of the file that made it (<c>30-MyMod.mod</c>).</summary>
+    internal static bool Own(string mod, string id) => id[(id.IndexOf('-') + 1)..].Equals(mod + ".mod", StringComparison.OrdinalIgnoreCase);
 
     static string? Text(JsonElement line, string name) => line.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 

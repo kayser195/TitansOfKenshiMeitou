@@ -91,6 +91,8 @@ without this file.
 - `maker`: only for weapons, and only with `grade`. The weapon manufacturer's id or name. Without it the game's usual maker of that grade.
 - `quality`: only for armour, crossbows and robot limbs, from 0 to 100. Without it 80 (Specialist).
 
+A wrong `grade`, `maker` or `quality` is ignored: the thing still comes, as it does without it, and a line in the game's log says why.
+
 ### One of several
 
 ```json
@@ -114,7 +116,7 @@ its own `grade`, `maker` or `quality`. An entry with a mistake is left out of th
 }
 ```
 
-`exclude` lists weapons of your mod that should not come among the titan's Edge weapons and its Meitou, for example one that only your own
+`exclude` lists weapons of your own mod (ids that end in its name, others are ignored) that should not come among the titan's Edge weapons and its Meitou, for example one that only your own
 boss should give. It does not stop an entry under `loot` from giving them. A file may have `exclude` without `loot`.
 
 ## Multiplayer
